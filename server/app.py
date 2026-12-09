@@ -1,3 +1,4 @@
+from flask import jsonify
 from config import app, db
 import models
 
