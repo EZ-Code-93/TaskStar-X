@@ -9,6 +9,7 @@ function NavBar() {
       <NavLink to="/task">Task</NavLink>
       <NavLink to="/notes">Notes</NavLink>
       <NavLink to="/assistant">Assistant</NavLink>
+      <NavLink to="/journal">Journal</NavLink>
     </div>
   )
 }
