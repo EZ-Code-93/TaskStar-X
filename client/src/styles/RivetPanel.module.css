@@ -1,0 +1,47 @@
+.panel {
+  position: relative;
+  background: linear-gradient(170deg, #a6a092 0%, #878275 100%);
+  border: 2px solid #4e4a42;
+  border-radius: 8px;
+  padding: 22px 24px;
+  box-shadow:
+    inset 2px 2px 3px rgba(255, 250, 238, 0.55),
+    inset -2px -2px 5px rgba(15, 16, 15, 0.65),
+    0 6px 14px rgba(0, 0, 0, 0.5);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid rgba(40, 45, 50, 0.35);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+}
+
+.title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #1c2024;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.rivet {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f2f5f8 0%, #8b949e 55%, #434950 100%);
+  box-shadow:
+    1px 2px 3px rgba(0, 0, 0, 0.65),
+    inset 0 1px 1px rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+}
+
+.topLeft { top: 8px; left: 8px; }
+.topRight { top: 8px; right: 8px; }
+.bottomLeft { bottom: 8px; left: 8px; }
+.bottomRight { bottom: 8px; right: 8px; }
