@@ -1,10 +1,316 @@
-from flask import jsonify
-from config import app, db
-import models
+import random
+from flask import request, session
+from flask_restful import Resource
+from marshmallow import ValidationError
+
+from config import app, db, api
+from models import User, Mission, Objective, Note, JournalEntry, UserBadge
+from schemas import (
+    user_schema,
+    mission_schema, missions_schema,
+    objective_schema,
+    note_schema, notes_schema,
+    journal_schema, journals_schema,
+)
+
+# --- Milestone Badge Helper ---
+BADGE_MILESTONES = {
+    "missions_completed": [5, 10, 25, 50, 75, 100, 150, 200, 250, 300],
+    "notes_created": [5, 10, 15, 25, 50],
+    "planets_visited": [5, 10, 15, 25, 50],
+    "journal_entries_count": [5, 10, 15, 25, 50],
+}
+
+BADGE_PREFIXES = {
+    "missions_completed": "mission",
+    "notes_created": "note",
+    "planets_visited": "planet",
+    "journal_entries_count": "journal",
+}
 
 @app.route("/")
 def index():
     return {"status": "Ship systems online"}, 200
+
+def check_and_award_badges(user):
+    existing_keys = {b.badge_key for b in user.badges}
+    for stat_field, thresholds in BADGE_MILESTONES.items():
+        current_value = getattr(user, stat_field, 0)
+        prefix = BADGE_PREFIXES[stat_field]
+        for threshold in thresholds:
+            key = f"{prefix}_{threshold}"
+            if current_value >= threshold and key not in existing_keys:
+                db.session.add(UserBadge(user_id=user.id, badge_key=key))
+                existing_keys.add(key)
+
+# --- Authentication & Profile Resources ---
+class Signup(Resource):
+    def post(self):
+        data = request.get_json()
+        if not data.get("username") or not data.get("password"):
+            return {"error": "Username and password are required"}, 400
+        if User.query.filter_by(username=data["username"]).first():
+            return {"error": "Username already taken"}, 409
+
+        user = User(
+            username=data["username"],
+            avatar_url=data.get("avatar_url", "icon:astronaut"),
+        )
+        user.password_hash = data["password"]
+        db.session.add(user)
+        db.session.commit()
+
+        session["user_id"] = user.id
+        return user_schema.dump(user), 201
+
+class Login(Resource):
+    def post(self):
+        data = request.get_json()
+        user = User.query.filter_by(username=data.get("username")).first()
+        if not user or not user.authenticate(data.get("password", "")):
+            return {"error": "Invalid credentials"}, 401
+
+        session["user_id"] = user.id
+        return user_schema.dump(user), 200
+
+class Logout(Resource):
+    def delete(self):
+        session.pop("user_id", None)
+        return {}, 204
+
+class CheckSession(Resource):
+    def get(self):
+        user_id = session.get("user_id")
+        if not user_id:
+            return {"error": "Not logged in"}, 401
+        user = db.session.get(User, user_id)
+        if not user:
+            return {"error": "User not found"}, 404
+        return user_schema.dump(user), 200
+
+class UserProfile(Resource):
+    def patch(self, id):
+        user = db.get_or_404(User, id)
+        data = request.get_json()
+        if "avatar_url" in data:
+            user.avatar_url = data["avatar_url"]
+        if "username" in data and data["username"]:
+            user.username = data["username"]
+        db.session.commit()
+        return user_schema.dump(user), 200
+
+# --- Planetary Travel Resource ---
+class PlanetaryTravel(Resource):
+    def post(self):
+        data = request.get_json()
+        user = db.get_or_404(User, data.get("user_id"))
+
+        if user.current_fuel < 5.0:
+            return {"error": "Insufficient fuel cells. 5.0 fuel cells required for jump."}, 400
+
+        user.current_fuel -= 5.0
+        # Pick a different planet index from 1 to 50
+        available_planets = [i for i in range(1, 51) if i != user.current_planet_index]
+        user.current_planet_index = random.choice(available_planets)
+        user.planets_visited += 1
+
+        check_and_award_badges(user)
+        db.session.commit()
+        return user_schema.dump(user), 200
+
+# --- Missions CRUD ---
+class MissionsResource(Resource):
+    def get(self):
+        user_id = request.args.get("user_id", type=int)
+        query = Mission.query.filter_by(user_id=user_id) if user_id else Mission.query
+        return missions_schema.dump(query.all()), 200
+
+    def post(self):
+        try:
+            data = mission_schema.load(request.get_json())
+        except ValidationError as err:
+            return {"errors": err.messages}, 400
+
+        mission = Mission(**data)
+        db.session.add(mission)
+        db.session.commit()
+        return mission_schema.dump(mission), 201
+
+class MissionByIdResource(Resource):
+    def patch(self, id):
+        mission = db.get_or_404(Mission, id)
+        try:
+            data = mission_schema.load(request.get_json(), partial=True)
+        except ValidationError as err:
+            return {"errors": err.messages}, 400
+
+        for key, value in data.items():
+            setattr(mission, key, value)
+
+        # Award +2.5 fuel cells once when mission is completed
+        if mission.is_completed and not mission.reward_claimed:
+            mission.reward_claimed = True
+            user = mission.user
+            user.current_fuel += 2.5
+            user.lifetime_fuel += 2.5
+            user.missions_completed += 1
+            check_and_award_badges(user)
+
+        db.session.commit()
+        return {
+            "mission": mission_schema.dump(mission),
+            "user": user_schema.dump(mission.user),
+        }, 200
+
+    def delete(self, id):
+        mission = db.get_or_404(Mission, id)
+        db.session.delete(mission)
+        db.session.commit()
+        return {}, 204
+
+# --- Objectives CRUD ---
+class ObjectivesResource(Resource):
+    def post(self):
+        try:
+            data = objective_schema.load(request.get_json())
+        except ValidationError as err:
+            return {"errors": err.messages}, 400
+
+        objective = Objective(**data)
+        db.session.add(objective)
+        db.session.commit()
+        return objective_schema.dump(objective), 201
+
+class ObjectiveByIdResource(Resource):
+    def patch(self, id):
+        objective = db.get_or_404(Objective, id)
+        try:
+            data = objective_schema.load(request.get_json(), partial=True)
+        except ValidationError as err:
+            return {"errors": err.messages}, 400
+
+        for key, value in data.items():
+            setattr(objective, key, value)
+
+        # Award +0.5 fuel cells once when objective is completed
+        if objective.is_completed and not objective.reward_claimed:
+            objective.reward_claimed = True
+            user = objective.mission.user
+            user.current_fuel += 0.5
+            user.lifetime_fuel += 0.5
+
+        db.session.commit()
+        return {
+            "objective": objective_schema.dump(objective),
+            "user": user_schema.dump(objective.mission.user),
+        }, 200
+
+    def delete(self, id):
+        objective = db.get_or_404(Objective, id)
+        db.session.delete(objective)
+        db.session.commit()
+        return {}, 204
+
+# --- Notes (Mission Log) CRUD ---
+class NotesResource(Resource):
+    def get(self):
+        user_id = request.args.get("user_id", type=int)
+        query = Note.query.filter_by(user_id=user_id) if user_id else Note.query
+        return notes_schema.dump(query.all()), 200
+
+    def post(self):
+        try:
+            data = note_schema.load(request.get_json())
+        except ValidationError as err:
+            return {"errors": err.messages}, 400
+
+        note = Note(**data)
+        db.session.add(note)
+        user = db.session.get(User, note.user_id)
+        if user:
+            user.notes_created += 1
+            check_and_award_badges(user)
+
+        db.session.commit()
+        return note_schema.dump(note), 201
+
+class NoteByIdResource(Resource):
+    def patch(self, id):
+        note = db.get_or_404(Note, id)
+        try:
+            data = note_schema.load(request.get_json(), partial=True)
+        except ValidationError as err:
+            return {"errors": err.messages}, 400
+
+        for key, value in data.items():
+            setattr(note, key, value)
+        db.session.commit()
+        return note_schema.dump(note), 200
+
+    def delete(self, id):
+        note = db.get_or_404(Note, id)
+        db.session.delete(note)
+        db.session.commit()
+        return {}, 204
+
+# --- Journal Entries CRUD ---
+class JournalResource(Resource):
+    def get(self):
+        user_id = request.args.get("user_id", type=int)
+        query = JournalEntry.query.filter_by(user_id=user_id) if user_id else JournalEntry.query
+        return journals_schema.dump(query.all()), 200
+
+    def post(self):
+        try:
+            data = journal_schema.load(request.get_json())
+        except ValidationError as err:
+            return {"errors": err.messages}, 400
+
+        entry = JournalEntry(**data)
+        db.session.add(entry)
+        user = db.session.get(User, entry.user_id)
+        if user:
+            user.journal_entries_count += 1
+            check_and_award_badges(user)
+
+        db.session.commit()
+        return journal_schema.dump(entry), 201
+
+class JournalByIdResource(Resource):
+    def patch(self, id):
+        entry = db.get_or_404(JournalEntry, id)
+        try:
+            data = journal_schema.load(request.get_json(), partial=True)
+        except ValidationError as err:
+            return {"errors": err.messages}, 400
+
+        for key, value in data.items():
+            setattr(entry, key, value)
+        db.session.commit()
+        return journal_schema.dump(entry), 200
+
+    def delete(self, id):
+        entry = db.get_or_404(JournalEntry, id)
+        db.session.delete(entry)
+        db.session.commit()
+        return {}, 204
+
+# --- Register Routes (Automatically prefixed with /api) ---
+api.add_resource(Signup, "/signup")
+api.add_resource(Login, "/login")
+api.add_resource(Logout, "/logout")
+api.add_resource(CheckSession, "/check_session")
+api.add_resource(UserProfile, "/users/<int:id>")
+api.add_resource(PlanetaryTravel, "/planetary-travel")
+api.add_resource(MissionsResource, "/missions")
+api.add_resource(MissionByIdResource, "/missions/<int:id>")
+api.add_resource(ObjectivesResource, "/objectives")
+api.add_resource(ObjectiveByIdResource, "/objectives/<int:id>")
+api.add_resource(NotesResource, "/notes")
+api.add_resource(NoteByIdResource, "/notes/<int:id>")
+api.add_resource(JournalResource, "/journal")
+api.add_resource(JournalByIdResource, "/journal/<int:id>")
+
 
 if __name__ == "__main__":
     app.run(port=5555, debug=True)
