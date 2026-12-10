@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api } from "../services/localApi";
 import RivetPanel from "../components/RivetPanel";
+import styles from "../styles/Login.module.css";
 
 export default function Login({ onLogin }) {
   const [isSignup, setIsSignup] = useState(false);
@@ -31,10 +32,10 @@ export default function Login({ onLogin }) {
   }
 
   return (
-    <div style={{ maxWidth: "440px", margin: "40px auto" }}>
+    <div className={styles.wrapper}>
       <RivetPanel title={isSignup ? "Register New Explorer" : "Crew Terminal Authentication"}>
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-          {error && <div className="crt-screen" style={{ color: "#ff5555" }}>{error}</div>}
+        <form onSubmit={handleSubmit} className={styles.form}>
+          {error && <div className={`crt-screen ${styles.errorScreen}`}>{error}</div>}
 
           <input
             className="steel-input"
@@ -56,7 +57,7 @@ export default function Login({ onLogin }) {
             {isSignup ? "Initialize Explorer Profile" : "Engage Console"}
           </button>
 
-          <div style={{ display: "flex", justifyContent: "space-between", gap: "8px", marginTop: "6px" }}>
+          <div className={styles.secondaryActions}>
             <button type="button" className="steel-btn" onClick={() => setIsSignup((p) => !p)}>
               {isSignup ? "Back to Login" : "New Explorer"}
             </button>

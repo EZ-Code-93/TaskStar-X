@@ -1,0 +1,22 @@
+.wrapper {
+  max-width: 440px;
+  margin: 40px auto;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.errorScreen {
+  color: #ff5555;
+  text-shadow: 0 0 6px rgba(255, 85, 85, 0.55);
+}
+
+.secondaryActions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
