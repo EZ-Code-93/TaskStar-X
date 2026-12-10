@@ -1,17 +1,29 @@
-import { NavLink } from 'react-router'
-import styles from '../styles/NavBar.module.css'
+import { NavLink } from "react-router";
+import styles from "../styles/NavBar.module.css";
 
-function NavBar() {
+export default function NavBar() {
+  const navItems = [
+    { to: "/", label: "Command Deck" },
+    { to: "/task", label: "Missions" },
+    { to: "/notes", label: "Mission Log" },
+    { to: "/journal", label: "Ship's Journal" },
+    { to: "/assistant", label: "Onboard Computer" },
+    { to: "/profile", label: "Explorer Profile" },
+  ];
+
   return (
-    <div className={styles.container}>
-      <NavLink to="/">Home</NavLink>
-      <NavLink to="/profile">Profile</NavLink>
-      <NavLink to="/task">Task</NavLink>
-      <NavLink to="/notes">Notes</NavLink>
-      <NavLink to="/assistant">Assistant</NavLink>
-      <NavLink to="/journal">Journal</NavLink>
-    </div>
-  )
+    <nav className={styles.container}>
+      {navItems.map((item) => (
+        <NavLink
+          key={item.to}
+          to={item.to}
+          className={({ isActive }) =>
+            `steel-btn ${isActive ? "btn-orange" : ""}`
+          }
+        >
+          {item.label}
+        </NavLink>
+      ))}
+    </nav>
+  );
 }
-
-export default NavBar
