@@ -1,3 +1,164 @@
-html {
-    background-color: #c2c5c7;
+:root {
+  /* Starship Enamel & Metal Palette */
+  --enamel-light: #b8b2a4;
+  --enamel-base: #969082;
+  --enamel-mid: #7c776b;
+  --enamel-dark: #57534a;
+  --subpanel-charcoal: #232629;
+  --console-bay: #15181a;
+
+  /* Bevel Highlights & Shadows */
+  --bevel-highlight: rgba(255, 250, 238, 0.55);
+  --bevel-shadow: rgba(12, 13, 14, 0.8);
+  --stencil-cream: #d5cfc0;
+
+  /* CRT Phosphor & Indicator Lamp Colors */
+  --crt-bg: #0c1a12;
+  --crt-green: #4dff88;
+  --glow-amber: #ff9d00;
+  --key-orange: #c95227;
+  --key-red: #a82828;
+  --key-cream: #dcd6c6;
+
+  /* Typography */
+  --font-display: 'Chakra Petch', sans-serif;
+  --font-mono: 'Share Tech Mono', monospace;
+  --text-stamped: #191a18;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-display);
+  color: var(--text-stamped);
+  background-color: #1c1e1d;
+  /* Moody starship bulkhead surround with overhead cabin light falloff */
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(235, 220, 185, 0.16) 0%, rgba(20, 22, 21, 0.92) 70%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 3px);
+  padding: 20px;
+}
+
+/* Main Embossed Starship Console Chassis */
+.app-chassis {
+  max-width: 1200px;
+  margin: 0 auto;
+  min-height: calc(100vh - 40px);
+  /* Warm matte putty/battleship enamel with subtle overhead light sheen */
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(255, 248, 225, 0.28) 0%, transparent 55%),
+    linear-gradient(180deg, #9d9789 0%, #837e72 65%, #6e695f 100%);
+  border: 3px solid #4a4740;
+  border-radius: 10px;
+  padding: 24px;
+  position: relative;
+  box-shadow:
+    inset 2px 2px 3px var(--bevel-highlight),
+    inset -3px -3px 7px var(--bevel-shadow),
+    0 18px 45px rgba(0, 0, 0, 0.85);
+}
+
+/* Dark Charcoal Sub-Panel Bay */
+.recessed-box {
+  background: linear-gradient(180deg, #272a2e 0%, #1e2124 100%);
+  border: 1.5px solid #b5afa0;
+  border-radius: 6px;
+  padding: 16px;
+  color: #ebe6d8;
+  box-shadow:
+    inset 3px 3px 8px rgba(0, 0, 0, 0.85),
+    0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+/* Phosphor-Green CRT Monitor Screen */
+.crt-screen {
+  background: radial-gradient(circle at center, #142b1e 0%, #09140e 100%);
+  border: 4px solid #383b3e;
+  border-radius: 10px;
+  padding: 14px;
+  font-family: var(--font-mono);
+  color: var(--crt-green);
+  text-shadow: 0 0 7px rgba(77, 255, 136, 0.6);
+  box-shadow:
+    inset 0 0 22px rgba(0, 0, 0, 0.95),
+    inset 0 0 6px rgba(77, 255, 136, 0.2),
+    0 2px 2px rgba(255, 255, 255, 0.35);
+}
+
+/* Tactile Vintage Console Keycap Button (cream enamel default) */
+.steel-btn {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.82rem;
+  padding: 8px 15px;
+  color: #1c1b18;
+  background: linear-gradient(180deg, #e6e0d0 0%, #c4beae 100%);
+  border: 1px solid #3d3b36;
+  border-bottom-width: 3px;
+  border-radius: 4px;
+  cursor: pointer;
+  box-shadow:
+    inset 1px 1px 1px rgba(255, 255, 255, 0.85),
+    0 2px 4px rgba(0, 0, 0, 0.55);
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
+}
+
+.steel-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f0eadb 0%, #cfc9b9 100%);
+}
+
+.steel-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+  box-shadow: inset 1px 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.steel-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Optional Burnt-Orange & Crimson Console Key Variants (for Jump / Abort buttons) */
+.btn-orange {
+  color: #fff8f0;
+  background: linear-gradient(180deg, #dc6336 0%, #a8401b 100%);
+}
+
+.btn-red {
+  color: #fff5f5;
+  background: linear-gradient(180deg, #c23838 0%, #8a1f1f 100%);
+}
+
+/* Recessed Stencil Input Fields */
+.steel-input {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  padding: 9px 12px;
+  color: var(--crt-green);
+  background: #101412;
+  border: 1px solid #5c584f;
+  border-radius: 4px;
+  box-shadow:
+    inset 2px 2px 6px rgba(0, 0, 0, 0.9),
+    0 1px 1px rgba(255, 255, 255, 0.25);
+}
+
+.steel-input::placeholder {
+  color: rgba(168, 210, 185, 0.45);
+}
+
+.steel-input:focus {
+  outline: none;
+  border-color: var(--crt-green);
+  box-shadow:
+    inset 2px 2px 6px rgba(0, 0, 0, 0.9),
+    0 0 8px rgba(77, 255, 136, 0.4);
 }
