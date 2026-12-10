@@ -1,4 +1,4 @@
-import styles from '../styles/Home.module.css'
+import styles from '../styles/Journal.module.css'
 import NavBar from '../components/NavBar.jsx'
 
 function Journal() {
