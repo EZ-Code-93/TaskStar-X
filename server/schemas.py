@@ -1,0 +1,71 @@
+from marshmallow import Schema, fields
+
+class UserBadgeSchema(Schema):
+    id = fields.Int(dump_only=True)
+    badge_key = fields.Str(required=True)
+    earned_at = fields.DateTime(dump_only=True)
+
+class ObjectiveSchema(Schema):
+    id = fields.Int(dump_only=True)
+    title = fields.Str(required=True)
+    is_completed = fields.Bool()
+    reward_claimed = fields.Bool(dump_only=True)
+    mission_id = fields.Int(required=True)
+
+class MissionSchema(Schema):
+    id = fields.Int(dump_only=True)
+    title = fields.Str(required=True)
+    description = fields.Str(allow_none=True)
+    system_category = fields.Str()
+    priority = fields.Str()
+    is_completed = fields.Bool()
+    reward_claimed = fields.Bool(dump_only=True)
+    created_at = fields.DateTime(dump_only=True)
+    user_id = fields.Int(required=True)
+    objectives = fields.Nested(ObjectiveSchema, many=True, dump_only=True)
+
+class NoteSchema(Schema):
+    id = fields.Int(dump_only=True)
+    title = fields.Str(required=True)
+    content = fields.Str(required=True)
+    created_at = fields.DateTime(dump_only=True)
+    updated_at = fields.DateTime(dump_only=True)
+    user_id = fields.Int(required=True)
+
+class JournalEntrySchema(Schema):
+    id = fields.Int(dump_only=True)
+    title = fields.Str(required=True)
+    content = fields.Str(required=True)
+    planet_index = fields.Int(allow_none=True)
+    created_at = fields.DateTime(dump_only=True)
+    user_id = fields.Int(required=True)
+
+class UserSchema(Schema):
+    id = fields.Int(dump_only=True)
+    username = fields.Str(required=True)
+    avatar_url = fields.Str()
+    current_fuel = fields.Float(dump_only=True)
+    lifetime_fuel = fields.Float(dump_only=True)
+    rank_title = fields.Str(dump_only=True)
+    current_planet_index = fields.Int(dump_only=True)
+    missions_completed = fields.Int(dump_only=True)
+    notes_created = fields.Int(dump_only=True)
+    planets_visited = fields.Int(dump_only=True)
+    journal_entries_count = fields.Int(dump_only=True)
+    badges = fields.Nested(UserBadgeSchema, many=True, dump_only=True)
+
+# Pre-instantiated schemas ready to import into app.py
+user_schema = UserSchema()
+users_schema = UserSchema(many=True)
+
+mission_schema = MissionSchema()
+missions_schema = MissionSchema(many=True)
+
+objective_schema = ObjectiveSchema()
+objectives_schema = ObjectiveSchema(many=True)
+
+note_schema = NoteSchema()
+notes_schema = NoteSchema(many=True)
+
+journal_schema = JournalEntrySchema()
+journals_schema = JournalEntrySchema(many=True)
