@@ -1,7 +1,148 @@
-.container {
+.layout {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 880px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sidebar {
   display: flex;
   flex-direction: column;
+  gap: 20px;
+}
+
+.orbitBanner {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  height: 100vh;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 10px;
+}
+
+.orbitThumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid var(--crt-green);
+}
+
+.orbitMeta {
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.orbitName {
+  color: var(--glow-amber);
+  font-weight: 700;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #1c2024;
+  font-weight: 700;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.textarea {
+  min-height: 150px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.entryCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.entryHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  padding-bottom: 8px;
+}
+
+.sectorTag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: #101412;
+  color: var(--glow-amber);
+  border: 1px solid #4e4a42;
+  margin-bottom: 4px;
+}
+
+.entryTitle {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.timestamp {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--crt-green);
+  margin-top: 2px;
+}
+
+.entryContent {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  color: #e4ebf2;
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+}
+
+.smallBtn {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+}
+
+.editForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toastBanner {
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-color: var(--glow-amber);
+  color: var(--glow-amber);
+  text-shadow: 0 0 6px rgba(255, 157, 0, 0.5);
 }
