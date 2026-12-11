@@ -17,9 +17,9 @@
   text-transform: uppercase;
   padding: 2px 8px;
   border-radius: 3px;
-  background: #1b2127;
-  color: var(--glow-cyan);
-  border: 1px solid #353b42;
+  background: #101412;
+  color: var(--crt-green);
+  border: 1px solid #4e4a42;
 }
 
 .title {
