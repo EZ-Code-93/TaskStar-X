@@ -17,6 +17,7 @@ export default function TaskCard({
 
   const objectives = mission.objectives || [];
   const completedCount = objectives.filter((o) => o.is_completed).length;
+  const hasUnfinishedObjectives = objectives.some((o) => !o.is_completed);
   const progress =
     objectives.length > 0
       ? (completedCount / objectives.length) * 100
@@ -51,11 +52,21 @@ export default function TaskCard({
         </div>
 
         <button
-          className="steel-btn"
-          onClick={() => onToggleMission(mission)}
-          disabled={mission.is_completed}
-        >
-          {mission.is_completed ? "Completed (+2.5)" : "Complete Mission"}
+          type="button"
+              className="steel-btn"
+              onClick={() => onToggleMission(mission)}
+              disabled={mission.is_completed || hasUnfinishedObjectives}
+              title={
+                hasUnfinishedObjectives
+                  ? "Complete all objectives before finalizing this mission"
+                  : ""
+              }
+            >
+              {mission.is_completed
+                ? "Completed (+2.5)"
+                : hasUnfinishedObjectives
+                ? "Objectives Pending"
+                : "Complete Mission"}
         </button>
       </div>
 
@@ -73,13 +84,15 @@ export default function TaskCard({
               />
               <span className={obj.is_completed ? styles.completedText : ""}>{obj.title}</span>
             </label>
-            <button
-              className="steel-btn"
-              style={{ padding: "2px 8px", fontSize: "0.75rem" }}
-              onClick={() => onDeleteObjective(mission.id, obj.id)}
-            >
-              ✕
-            </button>
+            {!mission.is_completed && (
+              <button
+                className="steel-btn"
+                style={{ padding: "2px 8px", fontSize: "0.75rem" }}
+                onClick={() => onDeleteObjective(mission.id, obj.id)}
+              >
+                ✕
+              </button>
+            )}
           </li>
         ))}
       </ul>
