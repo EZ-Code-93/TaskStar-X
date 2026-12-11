@@ -144,6 +144,9 @@ class MissionByIdResource(Resource):
         except ValidationError as err:
             return {"errors": err.messages}, 400
 
+        if data.get("is_completed") and any(not obj.is_completed for obj in mission.objectives):
+            return {"error": "All objectives must be completed before completing this mission."}, 400
+
         for key, value in data.items():
             setattr(mission, key, value)
 
@@ -211,6 +214,8 @@ class ObjectiveByIdResource(Resource):
 
     def delete(self, id):
         objective = db.get_or_404(Objective, id)
+        if objective.mission.is_completed:
+            return {"error": "Cannot delete objectives from a completed mission."}, 400
         db.session.delete(objective)
         db.session.commit()
         return {}, 204
