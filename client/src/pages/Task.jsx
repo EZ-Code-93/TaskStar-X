@@ -1,15 +1,305 @@
-import styles from '../styles/Task.module.css'
-import NavBar from '../components/NavBar.jsx'
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
+import { api } from "../services/localApi";
+import RivetPanel from "../components/RivetPanel";
+import TaskCard from "../components/TaskCard";
+import styles from "../styles/Task.module.css";
 
-function Task() {
+const SYSTEMS = ["General", "Propulsion", "Navigation", "Life Support", "Comms", "Sensors"];
+const PRIORITIES = ["Low", "Normal", "High", "Critical"];
+
+export default function Task({ user, setUser }) {
+  const navigate = useNavigate();
+  const [missions, setMissions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState("ALL"); // ALL | ACTIVE | COMPLETED
+  const [systemFilter, setSystemFilter] = useState("ALL");
+  const [rewardBanner, setRewardBanner] = useState("");
+
+  // New Mission Form State
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [systemCategory, setSystemCategory] = useState("General");
+  const [priority, setPriority] = useState("Normal");
+
+  useEffect(() => {
+    if (!user?.id) return;
+    api
+      .getMissions(user.id)
+      .then((data) => setMissions(data))
+      .catch((err) => console.error("Error loading missions:", err))
+      .finally(() => setLoading(false));
+  }, [user?.id]);
+
+  function triggerRewardNotice(message) {
+    setRewardBanner(message);
+    setTimeout(() => setRewardBanner(""), 4500);
+  }
+
+  // --- Mission CRUD ---
+  async function handleCreateMission(e) {
+    e.preventDefault();
+    if (!title.trim()) return;
+    try {
+      const created = await api.createMission({
+        title: title.trim(),
+        description: description.trim(),
+        system_category: systemCategory,
+        priority,
+        user_id: user.id,
+      });
+      setMissions((prev) => [created, ...prev]);
+      setTitle("");
+      setDescription("");
+      setSystemCategory("General");
+      setPriority("Normal");
+    } catch (err) {
+      console.error("Create mission failed:", err);
+    }
+  }
+
+  async function handleToggleMission(mission) {
+    try {
+      const res = await api.updateMission(mission.id, { is_completed: !mission.is_completed });
+      setMissions((prev) => prev.map((m) => (m.id === mission.id ? res.mission : m)));
+      if (res.user) {
+        const gained = res.user.current_fuel - user.current_fuel;
+        setUser(res.user);
+        if (gained > 0) {
+          triggerRewardNotice(`MISSION COMPLETE: +${gained.toFixed(1)} FUEL CELLS CREDITED`);
+        }
+      }
+    } catch (err) {
+      console.error("Update mission failed:", err);
+    }
+  }
+
+  async function handleDeleteMission(missionId) {
+    try {
+      await api.deleteMission(missionId);
+      setMissions((prev) => prev.filter((m) => m.id !== missionId));
+    } catch (err) {
+      console.error("Delete mission failed:", err);
+    }
+  }
+
+  // --- Objective (Subtask) CRUD ---
+  async function handleAddObjective(missionId, objTitle) {
+    try {
+      const createdObj = await api.createObjective({
+        title: objTitle,
+        mission_id: missionId,
+      });
+      setMissions((prev) =>
+        prev.map((m) =>
+          m.id === missionId ? { ...m, objectives: [...(m.objectives || []), createdObj] } : m
+        )
+      );
+    } catch (err) {
+      console.error("Add objective failed:", err);
+    }
+  }
+
+  async function handleToggleObjective(objective) {
+    try {
+      const res = await api.updateObjective(objective.id, {
+        is_completed: !objective.is_completed,
+      });
+      setMissions((prev) =>
+        prev.map((m) =>
+          m.id === objective.mission_id
+            ? {
+                ...m,
+                objectives: m.objectives.map((o) =>
+                  o.id === objective.id ? res.objective : o
+                ),
+              }
+            : m
+        )
+      );
+      if (res.user) {
+        const gained = res.user.current_fuel - user.current_fuel;
+        setUser(res.user);
+        if (gained > 0) {
+          triggerRewardNotice(`OBJECTIVE LOGGED: +${gained.toFixed(1)} FUEL CELLS CREDITED`);
+        }
+      }
+    } catch (err) {
+      console.error("Toggle objective failed:", err);
+    }
+  }
+
+  async function handleDeleteObjective(missionId, objectiveId) {
+    try {
+      await api.deleteObjective(objectiveId);
+      setMissions((prev) =>
+        prev.map((m) =>
+          m.id === missionId
+            ? { ...m, objectives: m.objectives.filter((o) => o.id !== objectiveId) }
+            : m
+        )
+      );
+    } catch (err) {
+      console.error("Delete objective failed:", err);
+    }
+  }
+
+  // --- Forward Mission + Prompt to Onboard Computer (Assistant.jsx) ---
+  function handleAskComputer(mission, userPrompt) {
+    navigate("/assistant", {
+      state: { mission, userPrompt },
+    });
+  }
+
+  const filteredMissions = missions.filter((m) => {
+    if (statusFilter === "ACTIVE" && m.is_completed) return false;
+    if (statusFilter === "COMPLETED" && !m.is_completed) return false;
+    if (systemFilter !== "ALL" && m.system_category !== systemFilter) return false;
+    return true;
+  });
+
   return (
-    <>
-      <NavBar />
-      <div className={styles.container}>
-        <h1>Task</h1>
-      </div>
-    </>
-  )
-}
+    <div>
+      {rewardBanner && (
+        <div className={`crt-screen ${styles.toastBanner}`}>
+          <span>⚡ {rewardBanner}</span>
+          <button
+            className="steel-btn"
+            style={{ padding: "2px 8px", fontSize: "0.75rem" }}
+            onClick={() => setRewardBanner("")}
+          >
+            BACK
+          </button>
+        </div>
+      )}
 
-export default Task
+      <div className={styles.layout}>
+        {/* Left Column: New Mission Form & Console Filters */}
+        <div className={styles.sidebar}>
+          <RivetPanel title="Issue New Directive">
+            <form onSubmit={handleCreateMission} className={styles.form}>
+              <div>
+                <label className={styles.label}>Mission Designation</label>
+                <input
+                  className="steel-input"
+                  placeholder="e.g., Align Ion Thrusters"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div>
+                <label className={styles.label}>Briefing Parameters</label>
+                <textarea
+                  className={`steel-input ${styles.textarea}`}
+                  placeholder="Optional mission details..."
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label className={styles.label}>Ship System</label>
+                <select
+                  className={styles.select}
+                  value={systemCategory}
+                  onChange={(e) => setSystemCategory(e.target.value)}
+                >
+                  {SYSTEMS.map((sys) => (
+                    <option key={sys} value={sys}>
+                      {sys}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className={styles.label}>Priority Level</label>
+                <select
+                  className={styles.select}
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value)}
+                >
+                  {PRIORITIES.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button type="submit" className="steel-btn btn-orange">
+                Log Mission
+              </button>
+            </form>
+          </RivetPanel>
+
+          <RivetPanel title="Console Filters">
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              <div>
+                <label className={styles.label}>Directive Status</label>
+                <div className={styles.filterGroup}>
+                  {["ALL", "ACTIVE", "COMPLETED"].map((status) => (
+                    <button
+                      key={status}
+                      type="button"
+                      className={`steel-btn ${styles.filterBtn} ${
+                        statusFilter === status ? "btn-orange" : ""
+                      }`}
+                      onClick={() => setStatusFilter(status)}
+                    >
+                      {status}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className={styles.label}>Ship System</label>
+                <select
+                  className={styles.select}
+                  value={systemFilter}
+                  onChange={(e) => setSystemFilter(e.target.value)}
+                >
+                  <option value="ALL">All Ship Systems</option>
+                  {SYSTEMS.map((sys) => (
+                    <option key={sys} value={sys}>
+                      {sys}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </RivetPanel>
+        </div>
+
+        {/* Right Column: Active & Completed Missions */}
+        <RivetPanel title={`Mission Control Bay (${filteredMissions.length})`}>
+          {loading ? (
+            <div className="crt-screen">RETRIEVING DIRECTIVES FROM MAINFRAME...</div>
+          ) : filteredMissions.length === 0 ? (
+            <div className="crt-screen">
+              NO DIRECTIVES MATCH CURRENT CONSOLE FILTERS.
+            </div>
+          ) : (
+            <div className={styles.missionFeed}>
+              {filteredMissions.map((mission) => (
+                <TaskCard
+                  key={mission.id}
+                  mission={mission}
+                  onToggleMission={handleToggleMission}
+                  onDeleteMission={handleDeleteMission}
+                  onAddObjective={handleAddObjective}
+                  onToggleObjective={handleToggleObjective}
+                  onDeleteObjective={handleDeleteObjective}
+                  onAskComputer={handleAskComputer}
+                />
+              ))}
+            </div>
+          )}
+        </RivetPanel>
+      </div>
+    </div>
+  );
+}
