@@ -176,6 +176,10 @@ class ObjectivesResource(Resource):
         except ValidationError as err:
             return {"errors": err.messages}, 400
 
+        mission = db.get_or_404(Mission, data["mission_id"])
+        if mission.is_completed:
+            return {"error": "Cannot add objectives to a completed mission"}, 400
+
         objective = Objective(**data)
         db.session.add(objective)
         db.session.commit()
