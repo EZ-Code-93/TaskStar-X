@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router";
 import { api } from "../services/localApi";
+import { getPlanetByIndex } from "../services/assetRegistry";
 import RivetPanel from "../components/RivetPanel";
 import ProgressBar from "../components/ProgressBar";
 import styles from "../styles/Home.module.css";
@@ -38,10 +39,7 @@ export default function Home({ user }) {
   const completedMissionsCount = missions.filter((m) => m.is_completed).length;
 
   // Dynamic Vite asset URL for planet PNGs in client/src/assets/planets/
-  const planetImgUrl = new URL(
-    `../assets/planets/planet_${user.current_planet_index}.png`,
-    import.meta.url
-  ).href;
+  const currentPlanet = getPlanetByIndex(user.current_planet_index);
 
   return (
     <div className={styles.deckGrid}>
@@ -116,15 +114,15 @@ export default function Home({ user }) {
 
       {/* Right Column: Current Orbit Viewport & Quick Navigation */}
       <div className={styles.column}>
-        <RivetPanel title={`External Viewport • Sector ${String(user.current_planet_index).padStart(2, "0")}`}>
+        <RivetPanel title={`External Viewport • Sector ${String(currentPlanet.index).padStart(2, "0")}`}>
           <div className={`crt-screen ${styles.viewportFrame}`}>
             <img
-              src={planetImgUrl}
-              alt={`Sector ${user.current_planet_index}`}
+              src={currentPlanet.image}
+              alt={currentPlanet.name}
               className={styles.planetImage}
             />
             <div style={{ width: "100%", display: "flex", justifyContent: "space-between", fontSize: "0.82rem" }}>
-              <span>ORBITAL LOCK: NOMINAL</span>
+              <span>ORBITAL LOCK: {currentPlanet.name.toUpperCase()}</span>
               <span>RESERVE: {Number(user.current_fuel).toFixed(1)} CELLS</span>
             </div>
           </div>
