@@ -26,7 +26,7 @@ export default function TaskCard({
 
   function handleAddObj(e) {
     e.preventDefault();
-    if (!newObjTitle.trim()) return;
+    if (mission.is_completed || !newObjTitle.trim()) return;
     onAddObjective(mission.id, newObjTitle.trim());
     setNewObjTitle("");
   }
@@ -85,18 +85,20 @@ export default function TaskCard({
       </ul>
 
       {/* Add Objective Inline Form */}
-      <form onSubmit={handleAddObj} style={{ display: "flex", gap: "8px" }}>
-        <input
-          className="steel-input"
-          placeholder="Add new objective (+0.5 fuel)..."
-          value={newObjTitle}
-          onChange={(e) => setNewObjTitle(e.target.value)}
-        />
-        <button type="submit" className="steel-btn">
-          + Add
-        </button>
-      </form>
-
+      {!mission.is_completed && (
+        <form onSubmit={handleAddObj} style={{ display: "flex", gap: "8px" }}>
+          <input
+            className="steel-input"
+            placeholder="Add new objective (+0.5 fuel)..."
+            value={newObjTitle}
+            onChange={(e) => setNewObjTitle(e.target.value)}
+          />
+          <button type="submit" className="steel-btn">
+            + Add
+          </button>
+        </form>
+      )}
+    
       {/* Footer Controls */}
       <div className={styles.actionsRow}>
         <button
