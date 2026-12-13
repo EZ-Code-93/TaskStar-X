@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useRef, useEffect } from "react";
 import pageTransitionSound from "../assets/sounds/PageTransitionSound.mp3";
-import buttonClickSound from "../assets/sounds/ButtonClick.mp3"; // Optional click sound
+import buttonClickSound from "../assets/sounds/ButtonClick.mp3";
 
 const SoundContext = createContext();
 
@@ -26,6 +26,7 @@ export function SoundProvider({ children }) {
     if (!soundEnabled) return;
     if (!transitionAudioRef.current) {
       transitionAudioRef.current = new Audio(pageTransitionSound);
+      transitionAudioRef.current.volume = 0.25;
     }
     transitionAudioRef.current.currentTime = 0;
     transitionAudioRef.current.play().catch(() => {});
@@ -35,7 +36,7 @@ export function SoundProvider({ children }) {
     if (!soundEnabled) return;
     if (!buttonAudioRef.current) {
       buttonAudioRef.current = new Audio(buttonClickSound);
-      buttonAudioRef.current.volume = 0.5;
+      buttonAudioRef.current.volume = 0.4;
     }
     buttonAudioRef.current.currentTime = 0;
     buttonAudioRef.current.play().catch(() => {});
