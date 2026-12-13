@@ -116,7 +116,7 @@ export default function Profile({ user, setUser }) {
               >
                 {renderAvatar()}
               </div>
-              <div className="crt-screen" style={{ flex: 1 }}>
+              <div className="crt-screen" style={{ flex: 1, margin: "12px 0px 12px 0px" }}>
                 <div style={{ fontSize: "1.1rem", fontWeight: 700 }}>
                   {user.username.toUpperCase()}
                 </div>

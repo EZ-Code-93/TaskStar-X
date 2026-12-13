@@ -16,7 +16,7 @@ export default function Header({ user, onLogout }) {
             <div>RANK: {user.rank_title.toUpperCase()}</div>
           </div>
 
-          <div className="crt-screen" style={{ display: "flex", alignItems: "center", gap: "8px", padding: "6px 12px" }}>
+          <div className="crt-screen" style={{ display: "flex", alignItems: "center", gap: "8px", padding: "11px 12px" }}>
             <img src={fuelCellImg} alt="Fuel Cell" style={{ width: "22px", height: "22px" }} />
             <span>{Number(user.current_fuel).toFixed(1)} CELLS</span>
           </div>
