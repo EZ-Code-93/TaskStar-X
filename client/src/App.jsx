@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { Routes, Route } from "react-router";
+import { Routes, Route, useLocation } from "react-router";
 import { api } from "./services/localApi";
+import SlideOverPage from "./components/SlideOverPage.jsx";
 import Header from "./components/Header.jsx";
 import NavBar from "./components/NavBar.jsx";
 import Login from "./pages/Login.jsx";
@@ -10,10 +11,13 @@ import Task from "./pages/Task.jsx";
 import Notes from "./pages/Notes.jsx";
 import Assistant from "./pages/Assistant.jsx";
 import Journal from "./pages/Journal.jsx";
+import { AnimatePresence } from "motion/react";
 
 function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  const location = useLocation();
 
   useEffect(() => {
     api
@@ -41,15 +45,18 @@ function App() {
       ) : (
         <>
           <NavBar />
-          <main style={{ marginTop: "20px" }}>
-            <Routes>
-              <Route path="/" element={<Home user={user} />} />
-              <Route path="/profile" element={<Profile user={user} setUser={setUser} />} />
-              <Route path="/task" element={<Task user={user} setUser={setUser} />} />
-              <Route path="/notes" element={<Notes user={user} setUser={setUser} />} />
-              <Route path="/assistant" element={<Assistant user={user} />} />
-              <Route path="/journal" element={<Journal user={user} setUser={setUser} />} />
-            </Routes>
+          
+          <main style={{ marginTop: "20px", position: "relative", overflow: "hidden" }}>
+            <AnimatePresence mode="sync">
+              <Routes location={location} key={location.pathname}>
+                <Route path="/" element={<SlideOverPage><Home user={user} /></SlideOverPage>} />
+                <Route path="/profile" element={<SlideOverPage><Profile user={user} setUser={setUser} /></SlideOverPage>} />
+                <Route path="/task" element={<SlideOverPage><Task user={user} setUser={setUser} /></SlideOverPage>} />
+                <Route path="/notes" element={<SlideOverPage><Notes user={user} setUser={setUser} /></SlideOverPage>} />
+                <Route path="/assistant" element={<SlideOverPage><Assistant user={user} /></SlideOverPage>} />
+                <Route path="/journal" element={<SlideOverPage><Journal user={user} setUser={setUser} /></SlideOverPage>} />
+              </Routes>
+            </AnimatePresence>
           </main>
         </>
       )}
