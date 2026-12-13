@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Routes, Route, useLocation } from "react-router";
 import { api } from "./services/localApi";
+import { useSound } from "./components/SoundContext.jsx";
 import SlideOverPage from "./components/SlideOverPage.jsx";
 import Header from "./components/Header.jsx";
 import NavBar from "./components/NavBar.jsx";
@@ -18,6 +19,8 @@ function App() {
   const [loading, setLoading] = useState(true);
 
   const location = useLocation();
+  const { playTransition } = useSound();
+  const isInitialMount = useRef(true);
 
   useEffect(() => {
     api
@@ -26,6 +29,16 @@ function App() {
       .catch(() => setUser(null))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+    if (user) {
+      playTransition();
+    }
+  }, [location.pathname]);
 
   async function handleLogout() {
     await api.logout();
@@ -45,7 +58,7 @@ function App() {
       ) : (
         <>
           <NavBar />
-          
+
           <main style={{ marginTop: "20px", position: "relative", overflow: "hidden" }}>
             <AnimatePresence mode="sync">
               <Routes location={location} key={location.pathname}>
