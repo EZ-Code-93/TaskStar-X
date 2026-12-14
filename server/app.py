@@ -2,7 +2,8 @@ import random
 from flask import request, session
 from flask_restful import Resource
 from marshmallow import ValidationError
-
+from services.ai_service import generate_ai_response
+from services.prompt_builder import build_mission_analysis_prompt
 from config import app, db, api
 from models import User, Mission, Objective, Note, JournalEntry, UserBadge
 from schemas import (
@@ -304,6 +305,24 @@ class JournalByIdResource(Resource):
         db.session.commit()
         return {}, 204
 
+# --- AI Analysis Endpoint ---
+class AssistantAnalysis(Resource):
+    def post(self):
+        data = request.get_json() or {}
+        mission_data = data.get("mission")
+        user_question = (data.get("user_prompt") or "").strip()
+
+        if not mission_data or not user_question:
+            return {"error": "Both mission details and a prompt question are required."}, 400
+
+        full_prompt = build_mission_analysis_prompt(mission_data, user_question)
+
+        try:
+            analysis = generate_ai_response(full_prompt)
+            return {"analysis": analysis}, 200
+        except RuntimeError as err:
+            return {"error": str(err)}, 503
+
 # --- Register Routes (Automatically prefixed with /api) ---
 api.add_resource(Signup, "/signup")
 api.add_resource(Login, "/login")
@@ -319,6 +338,7 @@ api.add_resource(NotesResource, "/notes")
 api.add_resource(NoteByIdResource, "/notes/<int:id>")
 api.add_resource(JournalResource, "/journal")
 api.add_resource(JournalByIdResource, "/journal/<int:id>")
+api.add_resource(AssistantAnalysis, "/assistant-analysis")
 
 
 if __name__ == "__main__":

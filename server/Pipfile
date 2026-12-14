@@ -15,6 +15,7 @@ flask-bcrypt = "*"
 psycopg2-binary = "*"
 marshmallow = "*"
 flask-restful = "*"
+ollama = "*"
 
 [dev-packages]
 
