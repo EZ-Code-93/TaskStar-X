@@ -139,17 +139,8 @@ export default function Home({ user }) {
 
         <RivetPanel title="Auxiliary Console Switches">
           <div className={styles.quickKeys}>
-            <Link to="/task" className="steel-btn btn-orange">
-              Missions
-            </Link>
             <Link to="/profile" className="steel-btn">
               Planetary Travel
-            </Link>
-            <Link to="/notes" className="steel-btn">
-              Mission Log
-            </Link>
-            <Link to="/journal" className="steel-btn">
-              Ship's Journal
             </Link>
           </div>
         </RivetPanel>

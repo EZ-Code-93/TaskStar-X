@@ -192,7 +192,7 @@ export default function Profile({ user, setUser }) {
                 Mission Log ({user.notes_created} Logs)
               </Link>
               <Link to="/journal" className="steel-btn">
-                Ship's Journal ({user.journal_entries_count} Entries)
+                Journal ({user.journal_entries_count} Entries)
               </Link>
             </div>
           </RivetPanel>
