@@ -50,4 +50,11 @@ export const api = {
   updateJournal: (id, updates) =>
     request(`/api/journal/${id}`, { method: "PATCH", body: JSON.stringify(updates) }),
   deleteJournal: (id) => request(`/api/journal/${id}`, { method: "DELETE" }),
+
+  // Onboard Computer (AI Assistant)
+  analyzeMission: (mission, userPrompt) =>
+    request("/api/assistant-analysis", {
+      method: "POST",
+      body: JSON.stringify({ mission, user_prompt: userPrompt }),
+    }),
 };
