@@ -24,6 +24,22 @@ export const api = {
   planetaryTravel: (userId) =>
     request("/api/planetary-travel", { method: "POST", body: JSON.stringify({ user_id: userId }) }),
 
+  uploadAvatar: async (userId, file) => {
+    const formData = new FormData();
+    formData.append("avatar_file", file);
+
+    const res = await fetch(`/api/users/${userId}/avatar`, {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || "Avatar upload failed");
+    }
+    return data;
+  },
+
   // Missions & Objectives
   getMissions: (userId) => request(`/api/missions?user_id=${userId}`),
   createMission: (payload) => request("/api/missions", { method: "POST", body: JSON.stringify(payload) }),
