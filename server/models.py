@@ -65,6 +65,7 @@ class Mission(db.Model):
     description = db.Column(db.Text, nullable=True)
     system_category = db.Column(db.String(50), default="General")  # e.g., Propulsion, Comms, Navigation
     priority = db.Column(db.String(20), default="Normal")
+    due_date = db.Column(db.Date, nullable=True)  # Optional due date for the mission
     is_completed = db.Column(db.Boolean, default=False, nullable=False)
     reward_claimed = db.Column(db.Boolean, default=False, nullable=False)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))

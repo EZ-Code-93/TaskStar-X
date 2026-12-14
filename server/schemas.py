@@ -18,6 +18,7 @@ class MissionSchema(Schema):
     description = fields.Str(allow_none=True)
     system_category = fields.Str()
     priority = fields.Str()
+    due_date = fields.Date(allow_none=True)
     is_completed = fields.Bool()
     reward_claimed = fields.Bool(dump_only=True)
     created_at = fields.DateTime(dump_only=True)

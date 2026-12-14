@@ -73,3 +73,45 @@
   gap: 8px;
   margin-top: 4px;
 }
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.deadlineTag {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: #101412;
+  color: var(--glow-amber);
+  border: 1px solid #4e4a42;
+}
+
+.overdueTag {
+  color: #ff5555;
+  border-color: #a82828;
+  box-shadow: 0 0 8px rgba(255, 51, 85, 0.35);
+}
+
+.headerActions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.editForm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.editRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

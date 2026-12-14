@@ -3,6 +3,7 @@ def build_mission_analysis_prompt(mission_data, user_question):
     description = mission_data.get("description") or "No additional parameters provided."
     system_category = mission_data.get("system_category", "General")
     priority = mission_data.get("priority", "Normal")
+    due_date = mission_data.get("due_date", "No due date set")
     objectives = mission_data.get("objectives", [])
 
     if objectives:

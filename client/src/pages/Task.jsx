@@ -5,8 +5,8 @@ import RivetPanel from "../components/RivetPanel";
 import TaskCard from "../components/TaskCard";
 import styles from "../styles/Task.module.css";
 
-const SYSTEMS = ["General", "Propulsion", "Navigation", "Life Support", "Comms", "Sensors"];
-const PRIORITIES = ["Low", "Normal", "High", "Critical"];
+export const SYSTEMS = ["General", "Propulsion", "Navigation", "Life Support", "Comms", "Sensors"];
+export const PRIORITIES = ["Low", "Normal", "High", "Critical"];
 
 export default function Task({ user, setUser }) {
   const navigate = useNavigate();
@@ -21,6 +21,7 @@ export default function Task({ user, setUser }) {
   const [description, setDescription] = useState("");
   const [systemCategory, setSystemCategory] = useState("General");
   const [priority, setPriority] = useState("Normal");
+  const [dueDate, setDueDate] = useState(""); 
 
   useEffect(() => {
     if (!user?.id) return;
@@ -46,6 +47,7 @@ export default function Task({ user, setUser }) {
         description: description.trim(),
         system_category: systemCategory,
         priority,
+        due_date: dueDate || null,
         user_id: user.id,
       });
       setMissions((prev) => [created, ...prev]);
@@ -53,8 +55,18 @@ export default function Task({ user, setUser }) {
       setDescription("");
       setSystemCategory("General");
       setPriority("Normal");
+      setDueDate("");
     } catch (err) {
       console.error("Create mission failed:", err);
+    }
+  }
+
+  async function handleEditMission(missionId, updates) {
+    try {
+      const res = await api.updateMission(missionId, updates);
+      setMissions((prev) => prev.map((m) => (m.id === missionId ? res.mission : m)));
+    } catch (err) {
+      console.error("Edit mission failed:", err);
     }
   }
 
@@ -229,6 +241,16 @@ export default function Task({ user, setUser }) {
                 </select>
               </div>
 
+              <div>
+                <label className={styles.label}>Target Deadline (Optional)</label>
+                <input
+                  type="date"
+                  className="steel-input"
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                />
+              </div>
+
               <button type="submit" className="steel-btn btn-orange">
                 Log Mission
               </button>
@@ -289,6 +311,7 @@ export default function Task({ user, setUser }) {
                   key={mission.id}
                   mission={mission}
                   onToggleMission={handleToggleMission}
+                  onEditMission={handleEditMission}
                   onDeleteMission={handleDeleteMission}
                   onAddObjective={handleAddObjective}
                   onToggleObjective={handleToggleObjective}
