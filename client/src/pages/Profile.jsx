@@ -23,6 +23,7 @@ export default function Profile({ user, setUser }) {
   const [travelStatus, setTravelStatus] = useState("");
   const [isJumping, setIsJumping] = useState(false);
   const [showLargePlanet, setShowLargePlanet] = useState(false);
+  const [selectedFile, setSelectedFile] = useState(null);
 
   const currentPlanet = getPlanetByIndex(user.current_planet_index);
   const earnedKeys = new Set((user.badges || []).map((b) => b.badge_key));
@@ -50,20 +51,17 @@ export default function Profile({ user, setUser }) {
     }
   }
 
-  function handleLocalPhotoPreview(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onloadend = async () => {
-      try {
-        const updated = await api.updateProfile(user.id, { avatar_url: reader.result });
-        setUser(updated);
-        setEditingAvatar(false);
-      } catch (err) {
-        console.error("Photo upload failed:", err);
-      }
-    };
-    reader.readAsDataURL(file);
+  async function handleFileUpload(e) {
+    e.preventDefault();
+    if (!selectedFile) return;
+    try {
+      const updated = await api.uploadAvatar(user.id, selectedFile);
+      setUser(updated);
+      setSelectedFile(null);
+      setEditingAvatar(false);
+    } catch (err) {
+      console.error("Photo upload failed:", err);
+    }
   }
 
   async function handlePlanetaryTravel() {
@@ -131,7 +129,7 @@ export default function Profile({ user, setUser }) {
 
             {editingAvatar && (
               <div className="recessed-box" style={{ marginBottom: "16px" }}>
-                <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.78rem" }}>
+                <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.78rem", justifyContent: "center", display: "flex" }}>
                   SELECT CREW INSIGNIA:
                 </div>
                 <div className={styles.avatarGrid}>
@@ -147,25 +145,22 @@ export default function Profile({ user, setUser }) {
                   ))}
                 </div>
 
-                <div style={{ marginTop: "12px", fontFamily: "var(--font-mono)", fontSize: "0.78rem" }}>
+                <div className={styles.uploadSectionLabel}>
                   OR UPLOAD PORTRAIT PHOTO:
                 </div>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleLocalPhotoPreview}
-                  style={{ marginTop: "6px", fontSize: "0.8rem" }}
-                />
-
-                <form onSubmit={handleSaveCustomUrl} style={{ display: "flex", gap: "6px", marginTop: "10px" }}>
+                <form onSubmit={handleFileUpload} className={styles.uploadForm}>
                   <input
-                    className="steel-input"
-                    placeholder="Or paste image URL..."
-                    value={customUrl}
-                    onChange={(e) => setCustomUrl(e.target.value)}
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+                    className={styles.fileInput}
                   />
-                  <button type="submit" className="steel-btn">
-                    Set
+                  <button
+                    type="submit"
+                    className="steel-btn btn-orange"
+                    disabled={!selectedFile}
+                  >
+                    Upload
                   </button>
                 </form>
               </div>

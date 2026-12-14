@@ -1,4 +1,6 @@
+import os
 import random
+from werkzeug.utils import secure_filename
 from flask import request, session
 from flask_restful import Resource
 from marshmallow import ValidationError
@@ -28,6 +30,9 @@ BADGE_PREFIXES = {
     "planets_visited": "planet",
     "journal_entries_count": "journal",
 }
+
+UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), "static", "uploads")
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 @app.route("/")
 def index():
@@ -97,6 +102,24 @@ class UserProfile(Resource):
             user.avatar_url = data["avatar_url"]
         if "username" in data and data["username"]:
             user.username = data["username"]
+        db.session.commit()
+        return user_schema.dump(user), 200
+
+class AvatarUpload(Resource):
+    def post(self, id):
+        user = db.get_or_404(User, id)
+        if "avatar_file" not in request.files:
+            return {"error": "No image file provided"}, 400
+
+        file = request.files["avatar_file"]
+        if not file or file.filename == "":
+            return {"error": "Empty filename"}, 400
+
+        filename = secure_filename(f"user_{user.id}_{file.filename}")
+        filepath = os.path.join(UPLOAD_FOLDER, filename)
+        file.save(filepath)
+
+        user.avatar_url = f"/static/uploads/{filename}"
         db.session.commit()
         return user_schema.dump(user), 200
 
@@ -329,6 +352,7 @@ api.add_resource(Login, "/login")
 api.add_resource(Logout, "/logout")
 api.add_resource(CheckSession, "/check_session")
 api.add_resource(UserProfile, "/users/<int:id>")
+api.add_resource(AvatarUpload, "/users/<int:id>/avatar")
 api.add_resource(PlanetaryTravel, "/planetary-travel")
 api.add_resource(MissionsResource, "/missions")
 api.add_resource(MissionByIdResource, "/missions/<int:id>")

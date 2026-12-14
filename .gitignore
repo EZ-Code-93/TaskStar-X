@@ -12,3 +12,5 @@ instance/
 
 # OS & Editor files
 .DS_Store
+server/static/uploads/*
+server/static/uploads/**/*

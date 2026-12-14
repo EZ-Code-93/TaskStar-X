@@ -19,31 +19,33 @@
 
 .identityHeader {
   display: flex;
-  align-items: center;
-  gap: 16px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
   margin-bottom: 16px;
 }
 
 .avatarBox {
-  width: 84px;
-  height: 84px;
+  width: 100%;
+  height: 220px;
   border-radius: 8px;
   background: #101412;
   border: 2px solid #b5afa0;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2.5rem;
+  font-size: 5rem;
   overflow: hidden;
   cursor: pointer;
   position: relative;
-  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.9);
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.9);
 }
 
 .avatarImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: 120%;
+  height: 120%;
+  object-fit: contain;
+  object-position: center;
 }
 
 .avatarGrid {
@@ -51,6 +53,31 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
   margin-top: 12px;
+}
+
+.uploadSectionLabel {
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  justify-content: center;
+  display: flex;
+}
+
+.uploadForm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.fileInput {
+  width: 100%;
+  max-width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #dce4ec;
 }
 
 .iconChoice {
