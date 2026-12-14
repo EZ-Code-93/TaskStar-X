@@ -36,3 +36,7 @@ Fuel Cells:
 
 Costs:
 Planetary travel: (5 fuel cells)
+
+
+Update seed.py so mission data includes due date
+If updating SYSTEMS in Task.py make sure to update seed.py with new systems

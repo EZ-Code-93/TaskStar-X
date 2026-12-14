@@ -1,10 +1,12 @@
 import { useState } from "react";
 import ProgressBar from "./ProgressBar";
+import { SYSTEMS, PRIORITIES } from "../pages/Task";
 import styles from "../styles/TaskCard.module.css";
 
 export default function TaskCard({
   mission,
   onToggleMission,
+  onEditMission,
   onDeleteMission,
   onAddObjective,
   onToggleObjective,
@@ -14,6 +16,14 @@ export default function TaskCard({
   const [newObjTitle, setNewObjTitle] = useState("");
   const [showAiPrompt, setShowAiPrompt] = useState(false);
   const [aiQuestion, setAiQuestion] = useState("");
+  
+  // Mission Edit State
+  const [isEditingMission, setIsEditingMission] = useState(false);
+  const [editTitle, setEditTitle] = useState(mission.title);
+  const [editDesc, setEditDesc] = useState(mission.description || "");
+  const [editSystem, setEditSystem] = useState(mission.system_category);
+  const [editPriority, setEditPriority] = useState(mission.priority);
+  const [editDueDate, setEditDueDate] = useState(mission.due_date || "");
 
   const objectives = mission.objectives || [];
   const completedCount = objectives.filter((o) => o.is_completed).length;
@@ -24,6 +34,21 @@ export default function TaskCard({
       : mission.is_completed
       ? 100
       : 0;
+  const todayStr = new Date().toISOString().split("T")[0];
+  const isOverdue = !mission.is_completed && mission.due_date && mission.due_date < todayStr;
+
+  function handleSaveMissionEdit(e) {
+    e.preventDefault();
+    if (!editTitle.trim()) return;
+    onEditMission(mission.id, {
+      title: editTitle.trim(),
+      description: editDesc.trim(),
+      system_category: editSystem,
+      priority: editPriority,
+      due_date: editDueDate || null,
+    });
+    setIsEditingMission(false);
+  }
 
   function handleAddObj(e) {
     e.preventDefault();
@@ -40,19 +65,88 @@ export default function TaskCard({
 
   return (
     <div className={`recessed-box ${styles.card}`}>
-      <div className={styles.topRow}>
-        <div>
-          <span className={styles.badgeTag}>
-            {mission.system_category} • {mission.priority}
-          </span>
-          <h3 className={`${styles.title} ${mission.is_completed ? styles.completedText : ""}`}>
-            {mission.title}
-          </h3>
-          {mission.description && <p className={styles.description}>{mission.description}</p>}
-        </div>
+      {isEditingMission ? (
+        <form onSubmit={handleSaveMissionEdit} className={styles.editForm}>
+          <input
+            className="steel-input"
+            value={editTitle}
+            onChange={(e) => setEditTitle(e.target.value)}
+            required
+          />
+          <input
+            className="steel-input"
+            placeholder="Briefing description..."
+            value={editDesc}
+            onChange={(e) => setEditDesc(e.target.value)}
+          />
+          <div className={styles.editRow}>
+            <select
+              className="steel-input"
+              value={editSystem}
+              onChange={(e) => setEditSystem(e.target.value)}
+            >
+              {SYSTEMS.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+            <select
+              className="steel-input"
+              value={editPriority}
+              onChange={(e) => setEditPriority(e.target.value)}
+            >
+              {PRIORITIES.map((p) => (
+                <option key={p} value={p}>{p}</option>
+              ))}
+            </select>
+            <input
+              type="date"
+              className="steel-input"
+              value={editDueDate}
+              onChange={(e) => setEditDueDate(e.target.value)}
+            />
+            <button type="submit" className="steel-btn btn-orange">
+              Save
+            </button>
+            <button
+              type="button"
+              className="steel-btn"
+              onClick={() => setIsEditingMission(false)}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div className={styles.topRow}>
+          <div>
+            <div className={styles.metaRow}>
+              <span className={styles.badgeTag}>
+                {mission.system_category} • {mission.priority}
+              </span>
+              {mission.due_date && (
+                <span className={`${styles.deadlineTag} ${isOverdue ? styles.overdueTag : ""}`}>
+                  {isOverdue ? `OVERDUE: ${mission.due_date}` : `DEADLINE: ${mission.due_date}`}
+                </span>
+              )}
+            </div>
+            <h3 className={`${styles.title} ${mission.is_completed ? styles.completedText : ""}`}>
+              {mission.title}
+            </h3>
+            {mission.description && <p className={styles.description}>{mission.description}</p>}
+          </div>
 
-        <button
-          type="button"
+          <div className={styles.headerActions}>
+            {!mission.is_completed && (
+              <button
+                type="button"
+                className="steel-btn"
+                onClick={() => setIsEditingMission(true)}
+              >
+                Edit
+              </button>
+            )}
+            <button
+              type="button"
               className="steel-btn"
               onClick={() => onToggleMission(mission)}
               disabled={mission.is_completed || hasUnfinishedObjectives}
@@ -67,8 +161,10 @@ export default function TaskCard({
                 : hasUnfinishedObjectives
                 ? "Objectives Pending"
                 : "Complete Mission"}
-        </button>
-      </div>
+            </button>
+          </div>
+        </div>
+      )}
 
       <ProgressBar percentage={progress} />
 
