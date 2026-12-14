@@ -6,7 +6,7 @@ export default function NavBar() {
     { to: "/", label: "Command Deck" },
     { to: "/task", label: "Missions" },
     { to: "/notes", label: "Mission Log" },
-    { to: "/journal", label: "Ship's Journal" },
+    { to: "/journal", label: "Journal" },
     { to: "/assistant", label: "Onboard Computer" },
     { to: "/profile", label: "Explorer Profile" },
   ];

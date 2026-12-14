@@ -121,16 +121,16 @@ def seed_database():
         ]
         db.session.add_all(notes)
 
-        print("Creating ship journal entries...")
+        print("Creating journal entries...")
         entries = [
             JournalEntry(
-                title="Stardate 2026.343 — Departure from Orbital Dock",
+                title="Departure from Orbital Dock",
                 content="Thrusters responded cleanly on initial burn. All bridge indicators nominal as we enter deep space.",
                 planet_index=1,
                 user_id=explorer.id,
             ),
             JournalEntry(
-                title="Stardate 2026.344 — Orbiting Sector 03",
+                title="Orbiting Sector 03",
                 content="Strange amber auroras visible across the northern hemisphere. Logging planetary telemetry before next jump.",
                 planet_index=3,
                 user_id=explorer.id,

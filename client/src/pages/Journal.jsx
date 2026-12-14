@@ -119,7 +119,7 @@ export default function Journal({ user, setUser }) {
       <div className={styles.layout}>
         {/* Left Column: New Captain's Log & Filter */}
         <div className={styles.sidebar}>
-          <RivetPanel title="New Ship's Journal Entry">
+          <RivetPanel title="New Journal Entry">
             <div className={`crt-screen ${styles.orbitBanner}`}>
               <img
                 src={currentPlanet.image}
@@ -137,7 +137,7 @@ export default function Journal({ user, setUser }) {
 
             <form onSubmit={handleCreateEntry} className={styles.form}>
               <div>
-                <label className={styles.label}>Stardate / Entry Heading</label>
+                <label className={styles.label}>Entry Heading</label>
                 <input
                   className="steel-input"
                   placeholder="e.g., Visited a new planet"
@@ -159,7 +159,7 @@ export default function Journal({ user, setUser }) {
               </div>
 
               <button type="submit" className="steel-btn btn-orange">
-                Commit to Ship's Journal
+                Commit to Journal
               </button>
             </form>
           </RivetPanel>
@@ -176,7 +176,7 @@ export default function Journal({ user, setUser }) {
         </div>
 
         {/* Right Column: Chronological Journal Entries */}
-        <RivetPanel title={`Ship's Journal (${filteredEntries.length})`}>
+        <RivetPanel title={`Journal Entries (${filteredEntries.length})`}>
           {loading ? (
             <div className="crt-screen">DECRYPTING PERSONAL LOGS...</div>
           ) : filteredEntries.length === 0 ? (
