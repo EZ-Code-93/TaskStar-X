@@ -68,10 +68,10 @@ export const api = {
   deleteJournal: (id) => request(`/api/journal/${id}`, { method: "DELETE" }),
 
   // Onboard Computer (AI Assistant)
-  analyzeMission: (mission, userPrompt) =>
+  analyzeMission: (mission, userPrompt, chatHistory = []) =>
     request("/api/assistant-analysis", {
       method: "POST",
-      body: JSON.stringify({ mission, user_prompt: userPrompt }),
+      body: JSON.stringify({ mission, user_prompt: userPrompt, chat_history: chatHistory }),
     }),
 
   // NASA Subspace Sensor Feed
