@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import { Routes, Route, useLocation } from "react-router";
 import { api } from "./services/localApi";
 import { useSound } from "./components/SoundContext.jsx";
+import { AnimatePresence } from "motion/react";
+import BadgeModal from "./components/BadgeUnlockModal.jsx";
 import SlideOverPage from "./components/SlideOverPage.jsx";
 import Header from "./components/Header.jsx";
 import NavBar from "./components/NavBar.jsx";
@@ -12,7 +14,10 @@ import Task from "./pages/Task.jsx";
 import Notes from "./pages/Notes.jsx";
 import Assistant from "./pages/Assistant.jsx";
 import Journal from "./pages/Journal.jsx";
-import { AnimatePresence } from "motion/react";
+
+function getBadgeKey(badge) {
+  return typeof badge === "string" ? badge : badge.key || badge.id || badge.name;
+}
 
 function App() {
   const [user, setUser] = useState(null);
@@ -21,6 +26,11 @@ function App() {
   const location = useLocation();
   const { playTransition } = useSound();
   const isInitialMount = useRef(true);
+
+  const { playBadgeUnlock } = useSound();
+  const [badgeQueue, setBadgeQueue] = useState([]);
+  const trackedUserIdRef = useRef(null);
+  const prevBadgeKeysRef = useRef(new Set());
 
   useEffect(() => {
     api
@@ -44,6 +54,44 @@ function App() {
     await api.logout();
     setUser(null);
   }
+
+  useEffect(() => {
+    if (!user) {
+      trackedUserIdRef.current = null;
+      prevBadgeKeysRef.current = new Set();
+      setBadgeQueue([]);
+      return;
+    }
+
+    const currentBadges = Array.isArray(user.badges) ? user.badges : [];
+    const currentKeys = new Set(currentBadges.map(getBadgeKey));
+
+    if (trackedUserIdRef.current !== user.id) {
+      trackedUserIdRef.current = user.id;
+      prevBadgeKeysRef.current = currentKeys;
+      return;
+    }
+
+    const newlyEarned = currentBadges.filter(
+      (badge) => !prevBadgeKeysRef.current.has(getBadgeKey(badge))
+    );
+    prevBadgeKeysRef.current = currentKeys;
+
+    if (newlyEarned.length > 0) {
+      setBadgeQueue((prev) => [...prev, ...newlyEarned]);
+      playBadgeUnlock();
+    }
+  }, [user, playBadgeUnlock]);
+
+  const handleDismissBadge = () => {
+    setBadgeQueue((prev) => {
+      const next = prev.slice(1);
+      if (next.length > 0) {
+        playBadgeUnlock();
+      }
+      return next;
+    });
+  };
 
   return (
     <div className="app-chassis">
@@ -73,6 +121,11 @@ function App() {
           </main>
         </>
       )}
+      <BadgeModal
+        badge={badgeQueue[0] || null}
+        remainingCount={Math.max(0, badgeQueue.length - 1)}
+        onDismiss={handleDismissBadge}
+      />
     </div>
   );
 }

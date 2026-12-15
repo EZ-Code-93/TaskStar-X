@@ -1,6 +1,7 @@
-import { createContext, useContext, useState, useRef, useEffect } from "react";
+import { createContext, useContext, useState, useRef, useEffect, useCallback } from "react";
 import pageTransitionSound from "../assets/sounds/PageTransitionSound.mp3";
 import buttonClickSound from "../assets/sounds/ButtonClick.mp3";
+import badgeSound from "../assets/sounds/BadgeSound.mp3";
 
 const SoundContext = createContext();
 
@@ -13,6 +14,7 @@ export function SoundProvider({ children }) {
 
   const transitionAudioRef = useRef(null);
   const buttonAudioRef = useRef(null);
+  const badgeAudioRef = useRef(null);
 
   const toggleSound = () => {
     setSoundEnabled((prev) => {
@@ -52,8 +54,23 @@ export function SoundProvider({ children }) {
     return () => window.removeEventListener("click", handleGlobalClick);
   }, [soundEnabled]);
 
+  useEffect(() => {
+    const audio = new Audio(badgeSound);
+    audio.preload = "auto";
+    audio.volume = 0.7;
+    badgeAudioRef.current = audio;
+  }, []);
+
+  const playBadgeUnlock = useCallback(() => {
+    if (!soundEnabled || !badgeAudioRef.current) return;
+    badgeAudioRef.current.currentTime = 0;
+    badgeAudioRef.current.play().catch(() => {
+      // Ignore autoplay blocks if triggered before a user gesture
+    });
+  }, [soundEnabled]);
+
   return (
-    <SoundContext.Provider value={{ soundEnabled, toggleSound, playTransition, playClick }}>
+    <SoundContext.Provider value={{ soundEnabled, toggleSound, playTransition, playClick, playBadgeUnlock }}>
       {children}
     </SoundContext.Provider>
   );

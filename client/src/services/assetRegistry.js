@@ -53,3 +53,13 @@ export const BADGE_CATALOG = Object.entries(badgeModules)
       image: mod.default,
     };
   });
+  // --- Badge Lookup for modal ---
+  export function getBadgeByKey(badgeOrKey) {
+  const lookupKey =
+    typeof badgeOrKey === "string"
+      ? badgeOrKey
+      : badgeOrKey?.badge_key || badgeOrKey?.key || badgeOrKey?.id;
+
+  if (!lookupKey) return null;
+  return BADGE_CATALOG.find((entry) => entry.key === lookupKey) || null;
+}
