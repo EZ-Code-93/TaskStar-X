@@ -4,6 +4,7 @@ from werkzeug.utils import secure_filename
 from flask import request, session
 from flask_restful import Resource
 from marshmallow import ValidationError
+from services.nasa_service import get_daily_apod
 from services.ai_service import generate_ai_response
 from services.prompt_builder import build_mission_analysis_prompt
 from config import app, db, api
@@ -346,6 +347,15 @@ class AssistantAnalysis(Resource):
         except RuntimeError as err:
             return {"error": str(err)}, 503
 
+# --- NASA APOD Endpoint ---
+class NasaApodResource(Resource):
+    def get(self):
+        try:
+            apod_data = get_daily_apod()
+            return apod_data, 200
+        except RuntimeError as err:
+            return {"error": str(err)}, 503
+
 # --- Register Routes (Automatically prefixed with /api) ---
 api.add_resource(Signup, "/signup")
 api.add_resource(Login, "/login")
@@ -363,6 +373,7 @@ api.add_resource(NoteByIdResource, "/notes/<int:id>")
 api.add_resource(JournalResource, "/journal")
 api.add_resource(JournalByIdResource, "/journal/<int:id>")
 api.add_resource(AssistantAnalysis, "/assistant-analysis")
+api.add_resource(NasaApodResource, "/nasa/apod")
 
 
 if __name__ == "__main__":
