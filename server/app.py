@@ -335,11 +335,12 @@ class AssistantAnalysis(Resource):
         data = request.get_json() or {}
         mission_data = data.get("mission")
         user_question = (data.get("user_prompt") or "").strip()
+        chat_history = data.get("chat_history") or []
 
         if not mission_data or not user_question:
             return {"error": "Both mission details and a prompt question are required."}, 400
 
-        full_prompt = build_mission_analysis_prompt(mission_data, user_question)
+        full_prompt = build_mission_analysis_prompt(mission_data, user_question, chat_history)
 
         try:
             analysis = generate_ai_response(full_prompt)

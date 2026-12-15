@@ -4,23 +4,50 @@ import { api } from "../services/localApi";
 import RivetPanel from "../components/RivetPanel";
 import styles from "../styles/Assistant.module.css";
 
+const THREAD_KEY = "taskstar_assistant_thread";
+const MISSION_KEY = "taskstar_assistant_mission_id";
+
 export default function Assistant({ user }) {
   const location = useLocation();
   const incomingMission = location.state?.mission || null;
   const incomingPrompt = location.state?.userPrompt || "";
 
   const [missions, setMissions] = useState([]);
-  const [selectedMissionId, setSelectedMissionId] = useState(
-    incomingMission ? String(incomingMission.id) : ""
-  );
-  const [promptInput, setPromptInput] = useState(incomingPrompt);
-  const [responseOutput, setResponseOutput] = useState("");
+  const [selectedMissionId, setSelectedMissionId] = useState(() => {
+    if (incomingMission) return String(incomingMission.id);
+    return sessionStorage.getItem(MISSION_KEY) || "";
+  });
+  const [sidebarPrompt, setSidebarPrompt] = useState("");
+  const [followUpInput, setFollowUpInput] = useState("");
+  const [messages, setMessages] = useState(() => {
+    if (incomingMission && incomingPrompt) return [];
+    try {
+      const saved = sessionStorage.getItem(THREAD_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
   const [error, setError] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
-  const autoTriggeredRef = useRef(false);
+  const lastHandledLocationKey = useRef(null);
+  const threadEndRef = useRef(null);
 
-  // Load user's missions so they can also pick any mission directly from Assistant
+  // Persist thread and selected mission to session storage
+  useEffect(() => {
+    sessionStorage.setItem(THREAD_KEY, JSON.stringify(messages));
+  }, [messages]);
+
+  useEffect(() => {
+    if (selectedMissionId) {
+      sessionStorage.setItem(MISSION_KEY, String(selectedMissionId));
+    } else {
+      sessionStorage.removeItem(MISSION_KEY);
+    }
+  }, [selectedMissionId]);
+
+  // Load user's missions for the left-column mission selector
   useEffect(() => {
     if (!user?.id) return;
     api
@@ -34,21 +61,38 @@ export default function Assistant({ user }) {
       .catch((err) => console.error("Failed to load missions for assistant:", err));
   }, [user?.id]);
 
-  // Automatically run analysis if navigated from TaskCard with a mission & question
+  // Auto-scroll to the latest message whenever the thread updates
   useEffect(() => {
-    if (incomingMission && incomingPrompt && !autoTriggeredRef.current) {
-      autoTriggeredRef.current = true;
-      runAnalysis(incomingMission, incomingPrompt);
-    }
-  }, [incomingMission, incomingPrompt]);
+    threadEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isAnalyzing]);
 
-  async function runAnalysis(missionObj, questionText) {
+  // Automatically clear previous thread & start fresh when arriving from Missions page
+  useEffect(() => {
+    if (
+      incomingMission &&
+      incomingPrompt &&
+      lastHandledLocationKey.current !== location.key
+    ) {
+      lastHandledLocationKey.current = location.key;
+      setSelectedMissionId(String(incomingMission.id));
+      setMessages([]);
+      setError("");
+      sendMessageToComputer(incomingMission, incomingPrompt, []);
+    }
+  }, [location.key, incomingMission, incomingPrompt]);
+
+  async function sendMessageToComputer(missionObj, questionText, currentThread) {
+    const userMsg = { role: "user", content: questionText };
+    const updatedThread = [...currentThread, userMsg];
+
+    setMessages(updatedThread);
     setIsAnalyzing(true);
     setError("");
-    setResponseOutput("");
+
     try {
-      const data = await api.analyzeMission(missionObj, questionText);
-      setResponseOutput(data.analysis);
+      const data = await api.analyzeMission(missionObj, questionText, currentThread);
+      const aiMsg = { role: "assistant", content: data.analysis };
+      setMessages([...updatedThread, aiMsg]);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -56,29 +100,48 @@ export default function Assistant({ user }) {
     }
   }
 
-  function handleSubmit(e) {
-    e.preventDefault();
-    const targetMission =
-      missions.find((m) => String(m.id) === String(selectedMissionId)) || incomingMission;
-
-    if (!targetMission || !promptInput.trim()) return;
-    runAnalysis(targetMission, promptInput.trim());
-  }
-
   const activeMission =
     missions.find((m) => String(m.id) === String(selectedMissionId)) || incomingMission;
 
+  // Start a fresh query from the left sidebar
+  function handleSidebarSubmit(e) {
+    e.preventDefault();
+    if (!activeMission || !sidebarPrompt.trim() || isAnalyzing) return;
+    const question = sidebarPrompt.trim();
+    setSidebarPrompt("");
+    sendMessageToComputer(activeMission, question, []);
+  }
+
+  // Send a follow-up question from the bottom input bar
+  function handleFollowUpSubmit(e) {
+    e.preventDefault();
+    if (!activeMission || !followUpInput.trim() || isAnalyzing) return;
+    const question = followUpInput.trim();
+    setFollowUpInput("");
+    sendMessageToComputer(activeMission, question, messages);
+  }
+
+  function handleClearThread() {
+    setMessages([]);
+    setError("");
+    setFollowUpInput("");
+    sessionStorage.removeItem(THREAD_KEY);
+  }
+
   return (
     <div className={styles.layout}>
-      {/* Left Column: Mission Selector & Query Console */}
-      <RivetPanel title="Query Onboard Computer">
-        <form onSubmit={handleSubmit} className={styles.form}>
+      {/* Left Column: Mission Selector & New Query Console */}
+      <RivetPanel title="Mission Briefing Link">
+        <form onSubmit={handleSidebarSubmit} className={styles.form}>
           <div>
             <label className={styles.label}>Target Mission Directive</label>
             <select
               className={styles.select}
               value={selectedMissionId}
-              onChange={(e) => setSelectedMissionId(e.target.value)}
+              onChange={(e) => {
+                setSelectedMissionId(e.target.value);
+                handleClearThread();
+              }}
               disabled={missions.length === 0 && !incomingMission}
             >
               {missions.map((m) => (
@@ -93,12 +156,12 @@ export default function Assistant({ user }) {
           </div>
 
           <div>
-            <label className={styles.label}>Analysis Request / Tactical Question</label>
+            <label className={styles.label}>Start New Analysis Thread</label>
             <textarea
               className={`steel-input ${styles.textarea}`}
               placeholder="e.g., Break this mission down into 4 actionable objectives..."
-              value={promptInput}
-              onChange={(e) => setPromptInput(e.target.value)}
+              value={sidebarPrompt}
+              onChange={(e) => setSidebarPrompt(e.target.value)}
               required
             />
           </div>
@@ -108,41 +171,97 @@ export default function Assistant({ user }) {
             className="steel-btn btn-orange"
             disabled={isAnalyzing || !activeMission}
           >
-            {isAnalyzing ? "Processing Mainframe..." : "Transmit Query"}
+            {isAnalyzing ? "Processing..." : "Start New Thread"}
           </button>
         </form>
       </RivetPanel>
 
-      {/* Right Column: Mainframe Readout Screen */}
+      {/* Right Column: Mainframe Conversation Thread + Follow-Up Prompt */}
       <RivetPanel
-        title="Onboard Computer • Tactical Readout"
+        title="Onboard Computer • Tactical Comms"
         rightSlot={
-          <Link to="/task" className={`steel-btn ${styles.headerLink}`}>
-            Return to Missions
-          </Link>
+          <div className={styles.headerControls}>
+            <button
+              type="button"
+              className="steel-btn btn-red"
+              onClick={handleClearThread}
+              disabled={messages.length === 0 && !error}
+            >
+              Clear Thread
+            </button>
+            <Link to="/task" className={`steel-btn ${styles.headerLink}`}>
+              Missions
+            </Link>
+          </div>
         }
       >
         {activeMission && (
           <div className={`recessed-box ${styles.briefingBox}`}>
             <span className={styles.briefingTag}>
-              ACTIVE SUBJECT: {activeMission.system_category.toUpperCase()} •{" "}
+              LINKED DIRECTIVE: {activeMission.system_category.toUpperCase()} •{" "}
               {activeMission.priority.toUpperCase()}
+              {activeMission.due_date ? ` • DUE ${activeMission.due_date}` : ""}
             </span>
             <strong>{activeMission.title}</strong>
           </div>
         )}
 
-        <div className={`crt-screen ${styles.terminalOutput}`}>
-          {isAnalyzing ? (
-            "ESTABLISHING NEURAL MAINFRAME LINK... ANALYZING MISSION PARAMETERS..."
-          ) : error ? (
-            <span className={styles.errorText}>[ERROR] {error}</span>
-          ) : responseOutput ? (
-            responseOutput
+        <div className={`crt-screen ${styles.terminalThread}`}>
+          {messages.length === 0 && !isAnalyzing && !error ? (
+            <div>
+              ONBOARD COMPUTER STANDBY. TRANSMIT A QUERY OR LAUNCH ANALYSIS FROM MISSION CONTROL.
+            </div>
           ) : (
-            "ONBOARD COMPUTER STANDBY. SELECT A MISSION DIRECTIVE AND TRANSMIT YOUR QUERY."
+            messages.map((msg, idx) => (
+              <div
+                key={idx}
+                className={`${styles.messageBlock} ${
+                  msg.role === "user" ? styles.userMessage : styles.assistantMessage
+                }`}
+              >
+                <div className={styles.speakerLabel}>
+                  {msg.role === "user"
+                    ? `>> ${user.username.toUpperCase()}`
+                    : ">> ONBOARD COMPUTER"}
+                </div>
+                <div>{msg.content}</div>
+              </div>
+            ))
           )}
+
+          {isAnalyzing && (
+            <div className={`${styles.messageBlock} ${styles.assistantMessage}`}>
+              <div className={styles.speakerLabel}> ONBOARD COMPUTER</div>
+              <div>ANALYZING MISSION PARAMETERS & TRANSMITTING RESPONSE...</div>
+            </div>
+          )}
+
+          {error && <div className={styles.errorText}>[SYSTEM ERROR] {error}</div>}
+
+          <div ref={threadEndRef} />
         </div>
+
+        {/* Bottom Follow-Up Input Bar */}
+        <form onSubmit={handleFollowUpSubmit} className={styles.followUpForm}>
+          <input
+            className="steel-input"
+            placeholder={
+              messages.length > 0
+                ? "Ask a follow-up question about this mission..."
+                : "Ask the Onboard Computer a question..."
+            }
+            value={followUpInput}
+            onChange={(e) => setFollowUpInput(e.target.value)}
+            disabled={isAnalyzing || !activeMission}
+          />
+          <button
+            type="submit"
+            className="steel-btn btn-orange"
+            disabled={isAnalyzing || !activeMission || !followUpInput.trim()}
+          >
+            Send
+          </button>
+        </form>
       </RivetPanel>
     </div>
   );
