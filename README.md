@@ -38,5 +38,6 @@ Costs:
 Planetary travel: (5 fuel cells)
 
 
-Update seed.py so mission data includes due date
 If updating SYSTEMS in Task.py make sure to update seed.py with new systems
+
+add new feature so when you earn a badge a window pop's up showing the badge you've earned. add an exciting sound that plays when window pops up.
