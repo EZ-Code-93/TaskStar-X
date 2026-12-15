@@ -1,0 +1,44 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgba(6, 10, 14, 0.78);
+}
+
+.dialog {
+  width: 100%;
+  max-width: 420px;
+}
+
+.content {
+  text-align: center;
+  padding: 0.75rem 0.5rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.artwork {
+  display: block;
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 0.85rem;
+  object-fit: contain;
+}
+
+.title {
+  margin: 0 0 0.5rem;
+}
+
+.description {
+  margin: 0 0 1.25rem;
+  opacity: 0.9;
+}
