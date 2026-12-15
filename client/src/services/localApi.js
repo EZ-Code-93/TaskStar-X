@@ -73,4 +73,7 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ mission, user_prompt: userPrompt }),
     }),
+
+  // NASA Subspace Sensor Feed
+  getApod: () => request("/api/nasa/apod"),
 };

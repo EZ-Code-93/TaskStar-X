@@ -17,6 +17,10 @@ const RANK_THRESHOLDS = [
 export default function Home({ user }) {
   const [missions, setMissions] = useState([]);
   const [loading, setLoading] = useState(true);
+  
+  const [apod, setApod] = useState(null);
+  const [apodError, setApodError] = useState("");
+  const [expandApod, setExpandApod] = useState(false);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -26,6 +30,13 @@ export default function Home({ user }) {
       .catch((err) => console.error("Failed to load bridge missions:", err))
       .finally(() => setLoading(false));
   }, [user?.id]);
+
+  useEffect(() => {
+  api
+    .getApod()
+    .then((data) => setApod(data))
+    .catch((err) => setApodError(err.message));
+}, []);
 
   // Calculate progress toward next rank
   const currentTier =
@@ -129,13 +140,38 @@ export default function Home({ user }) {
         </RivetPanel>
 
         <RivetPanel title="Subspace Sensor Feed (NASA APOD)">
-          <div className="crt-screen" style={{ fontSize: "0.85rem", lineHeight: "1.5" }}>
-            <div>[TELEMETRY MODULE STANDBY]</div>
-            <div style={{ opacity: 0.75, marginTop: "6px" }}>
-              Deep-space optical array offline until external sensor uplink is calibrated.
-            </div>
-          </div>
-        </RivetPanel>
+       <div className={`crt-screen ${styles.apodFeed}`}>
+         {apodError ? (
+           <div>[UPLINK OFFLINE] {apodError}</div>
+         ) : !apod ? (
+           <div>RECEIVING DEEP-SPACE TELEMETRY...</div>
+         ) : (
+           <>
+             {apod.image_url && (
+               <img
+                 src={apod.image_url}
+                 alt={apod.title}
+                 className={styles.apodImage}
+               />
+             )}
+             <div className={styles.apodHeader}>
+               <span className={styles.apodTitle}>{apod.title.toUpperCase()}</span>
+               <span className={styles.apodDate}>{apod.date}</span>
+             </div>
+             <p className={expandApod ? styles.apodTextExpanded : styles.apodText}>
+               {apod.explanation}
+             </p>
+             <button
+               type="button"
+               className={`steel-btn ${styles.toggleReadBtn}`}
+               onClick={() => setExpandApod((prev) => !prev)}
+             >
+               {expandApod ? "Collapse Briefing" : "Read Full Telemetry"}
+             </button>
+           </>
+         )}
+       </div>
+     </RivetPanel>
 
         <RivetPanel title="Auxiliary Console Switches">
           <div className={styles.quickKeys}>

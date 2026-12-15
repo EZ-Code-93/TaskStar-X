@@ -1,14 +1,27 @@
 import os
+import re
+from html import unescape
 from datetime import date
 import requests
 
-NASA_APOD_URL = "https://nasa.gov"
+NASA_APOD_URL = "https://science.nasa.gov/wp-json/wp/v2/apod-basic/"
 
-# In-memory cache so NASA's API is only called once per day. Limit is 30 requests per hour for DEMO_KEY
+# In-memory cache so NASA's API is only called once per day
 _apod_cache = {
     "date": None,
     "data": None,
 }
+
+def _strip_html(raw_html):
+    if not raw_html:
+        return ""
+    # Replace <br> with spaces, strip all HTML tags
+    text = re.sub(r"<br\s*/?>", " ", raw_html)
+    text = re.sub(r"<[^>]+>", "", text)
+    text = unescape(text)
+    # Remove redundant "Explanation:" prefix if present
+    text = re.sub(r"^Explanation:\s*", "", text).strip()
+    return text
 
 def get_daily_apod():
     today_str = date.today().isoformat()
@@ -22,29 +35,30 @@ def get_daily_apod():
     try:
         response = requests.get(
             NASA_APOD_URL,
-            params={"api_key": api_key, "thumbs": True},
+            params={"api_key": api_key},
             timeout=15,
         )
         response.raise_for_status()
-        raw = response.json()
+        payload = response.json()
 
-        # If today's APOD is a video, fall back to its thumbnail_url
-        media_type = raw.get("media_type", "image")
-        image_url = raw.get("url") if media_type == "image" else raw.get("thumbnail_url")
+        # The new NASA endpoint returns a list of recent APOD posts; index 0 is the latest!
+        raw = payload[0] if isinstance(payload, list) and len(payload) > 0 else payload
+
+        # In this API format, hdurl holds the direct .jpg image (even for video days, it holds the poster frame)
+        image_url = raw.get("hdurl") or raw.get("url")
 
         cleaned = {
             "title": raw.get("title", "Deep Space Telemetry"),
             "date": raw.get("date", today_str),
-            "explanation": raw.get("explanation", ""),
-            "media_type": media_type,
+            "explanation": _strip_html(raw.get("explanation", "")),
+            "media_type": raw.get("media_type", "image"),
             "image_url": image_url,
-            "hdurl": raw.get("hdurl"),
-            "copyright": raw.get("copyright"),
+            "article_url": raw.get("permalink"),
         }
 
         _apod_cache["date"] = today_str
         _apod_cache["data"] = cleaned
         return cleaned
 
-    except requests.exceptions.RequestException as err:
+    except Exception as err:
         raise RuntimeError(f"NASA Subspace Uplink offline: {str(err)}")

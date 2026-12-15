@@ -101,6 +101,59 @@
   text-align: center;
 }
 
+.apodFeed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.apodImage {
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--crt-green);
+}
+
+.apodHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.apodTitle {
+  color: var(--glow-amber);
+  font-weight: 700;
+}
+
+.apodDate {
+  font-size: 0.74rem;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+.apodText {
+  opacity: 0.85;
+  display: -webkit-box;
+  line-clamp: 4;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.apodTextExpanded {
+  opacity: 0.9;
+}
+
+.toggleReadBtn {
+  align-self: flex-start;
+  padding: 4px 10px;
+  font-size: 0.74rem;
+}
+
 /* Previous grid layout for quickKeys */
 /* .quickKeys {
   display: grid;
