@@ -1,6 +1,7 @@
 import { useState } from "react";
 import ProgressBar from "./ProgressBar";
 import { SYSTEMS, PRIORITIES } from "../pages/Task";
+import { useSound } from "./SoundContext";
 import styles from "../styles/TaskCard.module.css";
 
 export default function TaskCard({
@@ -24,6 +25,8 @@ export default function TaskCard({
   const [editSystem, setEditSystem] = useState(mission.system_category);
   const [editPriority, setEditPriority] = useState(mission.priority);
   const [editDueDate, setEditDueDate] = useState(mission.due_date || "");
+
+  const { playMissionComplete } = useSound();
 
   const objectives = mission.objectives || [];
   const completedCount = objectives.filter((o) => o.is_completed).length;
@@ -148,7 +151,12 @@ export default function TaskCard({
             <button
               type="button"
               className="steel-btn"
-              onClick={() => onToggleMission(mission)}
+              onClick={() => {
+                if (!mission.is_completed && !hasUnfinishedObjectives) {
+                  playMissionComplete();
+                }
+                onToggleMission(mission);
+              }}
               disabled={mission.is_completed || hasUnfinishedObjectives}
               title={
                 hasUnfinishedObjectives
