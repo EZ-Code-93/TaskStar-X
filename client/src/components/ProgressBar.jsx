@@ -1,5 +1,6 @@
 import styles from "../styles/ProgressBar.module.css";
 
+// Progress Bar Component for displaying task completion status
 export default function ProgressBar({ percentage = 0 }) {
   const clamped = Math.min(100, Math.max(0, Math.round(percentage)));
   const statusClass = clamped === 100 ? styles.complete : styles.amber;

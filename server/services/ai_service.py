@@ -1,6 +1,7 @@
 import os
 import requests
-
+# --- AI Service ---
+# Provides functions for generating AI responses using different providers
 def generate_ai_response(prompt):
     provider = os.environ.get("AI_PROVIDER", "ollama").lower()
 
@@ -10,7 +11,7 @@ def generate_ai_response(prompt):
         return _call_gemini(prompt)
     else:
         raise RuntimeError(f"Unsupported AI_PROVIDER: {provider}")
-
+# Calls the Ollama API to generate a response based on the prompt
 def _call_ollama(prompt):
     model = os.environ.get("OLLAMA_MODEL", "llama3.2")
     url = os.environ.get("OLLAMA_URL", "http://localhost:11434/api/generate")
@@ -35,6 +36,7 @@ def _call_ollama(prompt):
     except Exception as e:
         raise RuntimeError(f"Onboard Computer processing error: {str(e)}")
 
+# Calls the Gemini API to generate a response based on the prompt
 def _call_gemini(prompt):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:

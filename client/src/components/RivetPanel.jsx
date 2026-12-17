@@ -1,5 +1,6 @@
 import styles from "../styles/RivetPanel.module.css";
 
+// Rivet Panel Component for displaying content within a decorative panel with rivets
 export default function RivetPanel({ title, rightSlot, children, className = "" }) {
   return (
     <section className={`${styles.panel} ${className}`}>

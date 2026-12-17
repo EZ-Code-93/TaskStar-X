@@ -17,6 +17,8 @@ import Journal from "./pages/Journal.jsx";
 import MiniGames from "./pages/MiniGames.jsx";
 import Asteroids from "./components/Asteroids.jsx";
 
+// --- Badge Management Helpers ---
+// Functions for handling badge keys and local storage of seen badges
 function getBadgeKey(badge) {
   if (!badge) return null;
   if (typeof badge === "string") return badge;
@@ -43,6 +45,8 @@ function saveSeenBadgeKeys(userId, keySet) {
   }
 }
 
+// --- Main Application Component ---
+// Handles user session, routing, and badge notifications
 function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -55,7 +59,7 @@ function App() {
   const [badgeQueue, setBadgeQueue] = useState([]);
   const trackedUserIdRef = useRef(null);
   const prevBadgeKeysRef = useRef(new Set());
-
+  
   useEffect(() => {
     api
       .checkSession()
@@ -63,7 +67,7 @@ function App() {
       .catch(() => setUser(null))
       .finally(() => setLoading(false));
   }, []);
-
+  
   useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false;
@@ -74,6 +78,8 @@ function App() {
     }
   }, [location.pathname]);
 
+  // --- Logout Handler ---
+  // Logs the user out and clears session data
   async function handleLogout() {
     await api.logout();
     setUser(null);
@@ -91,7 +97,7 @@ function App() {
     if (!Array.isArray(user.badges)) return;
 
     const currentKeys = user.badges.map(getBadgeKey).filter(Boolean);
-
+    // Convert the current badge keys into a set for easy comparison
     if (trackedUserIdRef.current !== user.id) {
       trackedUserIdRef.current = user.id;
       const saved = loadSeenBadgeKeys(user.id);
@@ -100,14 +106,14 @@ function App() {
       saveSeenBadgeKeys(user.id, baseline);
       return;
     }
-
+    // Determine which badges have been newly earned since the last check
     const newlyEarned = user.badges.filter((badge) => {
       const key = getBadgeKey(badge);
       return key && !prevBadgeKeysRef.current.has(key);
     });
 
     if (newlyEarned.length === 0) return;
-
+    // Update the set of seen badge keys with the newly earned badges
     const updatedSeen = new Set([...prevBadgeKeysRef.current, ...currentKeys]);
     prevBadgeKeysRef.current = updatedSeen;
     saveSeenBadgeKeys(user.id, updatedSeen);
@@ -115,7 +121,8 @@ function App() {
     setBadgeQueue((prev) => [...prev, ...newlyEarned]);
     playBadgeUnlock();
   }, [user?.id, user?.badges, playBadgeUnlock]);
-
+  // --- Badge Dismiss Handler ---
+  // Removes the top badge from the queue and plays the unlock sound if more badges remain
   const handleDismissBadge = () => {
     setBadgeQueue((prev) => {
       const next = prev.slice(1);

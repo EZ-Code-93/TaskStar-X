@@ -2,6 +2,7 @@ import fuelCellImg from "../assets/fuel_cell.png";
 import styles from "../styles/Header.module.css";
 import { useSound } from "../components/SoundContext.jsx";
 
+// Header Component for displaying user telemetry and controls in the console header
 export default function Header({ user, onLogout }) {
   const { soundEnabled, toggleSound } = useSound();
 

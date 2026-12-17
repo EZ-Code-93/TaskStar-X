@@ -1,3 +1,5 @@
+# --- Prompt Builder Service ---
+# Provides functions for constructing AI prompts based on mission data and user queries
 def build_mission_analysis_prompt(mission_data, user_question, chat_history=None):
     title = mission_data.get("title", "Unknown Directive")
     description = mission_data.get("description") or "No additional parameters provided."

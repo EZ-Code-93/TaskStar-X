@@ -1,6 +1,7 @@
 import { NavLink } from "react-router";
 import styles from "../styles/NavBar.module.css";
 
+// Navigation Bar Component for the main console navigation
 export default function NavBar() {
   const navItems = [
     { to: "/", label: "Command Deck" },

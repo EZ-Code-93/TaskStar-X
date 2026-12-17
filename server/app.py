@@ -26,7 +26,8 @@ BADGE_MILESTONES = {
     "planets_visited": [5, 10, 15, 25, 50],
     "journal_entries_count": [5, 10, 15, 25, 50],
 }
-
+# --- Badge Management ---
+# Provides functions for checking and awarding milestone badges to users based on their stats
 BADGE_PREFIXES = {
     "missions_completed": "mission",
     "notes_created": "note",
@@ -34,9 +35,13 @@ BADGE_PREFIXES = {
     "journal_entries_count": "journal",
 }
 
+# --- Upload Configuration ---
+# Sets up the folder for storing uploaded avatar images and ensures it exists
 UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), "static", "uploads")
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
+# --- Routes ---
+# Defines the main application routes and their handlers
 @app.route("/")
 def index():
     return {"status": "Ship systems online"}, 200

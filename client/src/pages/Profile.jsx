@@ -6,6 +6,8 @@ import fuelCellImg from "../assets/fuel_cell.png";
 import RivetPanel from "../components/RivetPanel";
 import styles from "../styles/Profile.module.css";
 
+// Icon presets for explorer avatars
+// Each icon has a unique ID and a corresponding emoji symbol
 const PRESET_ICONS = [
   { id: "icon:astronaut", symbol: "👨‍🚀" },
   { id: "icon:rocket", symbol: "🚀" },
@@ -17,6 +19,9 @@ const PRESET_ICONS = [
   { id: "icon:star", symbol: "🌟" },
 ];
 
+// Profile Page Component for managing explorer information
+// Supports avatar customization, planetary travel, and badge display
+// Integrates with the user's session to track fuel, location, and achievements
 export default function Profile({ user, setUser }) {
   const [editingAvatar, setEditingAvatar] = useState(false);
   const [customUrl, setCustomUrl] = useState("");
@@ -24,10 +29,12 @@ export default function Profile({ user, setUser }) {
   const [isJumping, setIsJumping] = useState(false);
   const [showLargePlanet, setShowLargePlanet] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
-
+  // Current planet information based on the user's location
   const currentPlanet = getPlanetByIndex(user.current_planet_index);
   const earnedKeys = new Set((user.badges || []).map((b) => b.badge_key));
 
+  // Function for handling the selection of a preset avatar icon
+  // Updates the user's profile with the chosen icon and refreshes the session
   async function handleSelectIcon(iconId) {
     try {
       const updated = await api.updateProfile(user.id, { avatar_url: iconId });
@@ -38,6 +45,8 @@ export default function Profile({ user, setUser }) {
     }
   }
 
+  // Function for saving a custom avatar URL
+  // Validates input and updates the user's profile with the custom URL
   async function handleSaveCustomUrl(e) {
     e.preventDefault();
     if (!customUrl.trim()) return;
@@ -51,6 +60,8 @@ export default function Profile({ user, setUser }) {
     }
   }
 
+  // Function for handling avatar photo uploads
+  // Updates the user's profile with the uploaded image and refreshes the session
   async function handleFileUpload(e) {
     e.preventDefault();
     if (!selectedFile) return;
@@ -64,6 +75,8 @@ export default function Profile({ user, setUser }) {
     }
   }
 
+  // Function for handling planetary travel
+  // Checks fuel and jump status, performs the travel, and updates the user's location and fuel
   async function handlePlanetaryTravel() {
     if (user.current_fuel < 5.0 || isJumping) return;
     setIsJumping(true);
@@ -80,6 +93,8 @@ export default function Profile({ user, setUser }) {
     }
   }
 
+  // Function for rendering the explorer's avatar
+  // Displays either a preset icon or a custom uploaded image
   function renderAvatar() {
     if (user.avatar_url?.startsWith("icon:")) {
       const found = PRESET_ICONS.find((i) => i.id === user.avatar_url);

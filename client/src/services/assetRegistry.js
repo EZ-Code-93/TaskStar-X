@@ -33,6 +33,8 @@ const CATEGORY_LABELS = {
   journal: "Journal Entries",
 };
 
+// --- Badge Catalog ---
+// Maps badge image files to their corresponding database keys and labels
 export const BADGE_CATALOG = Object.entries(badgeModules)
   .sort(([pathA], [pathB]) => pathA.localeCompare(pathB))
   .map(([path, mod]) => {

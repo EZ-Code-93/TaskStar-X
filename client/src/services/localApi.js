@@ -1,3 +1,5 @@
+// --- Local API Request Helper ---
+// Handles HTTP requests to the backend and error handling
 async function request(url, options = {}) {
   const res = await fetch(url, {
     headers: { "Content-Type": "application/json", ...options.headers },
@@ -13,6 +15,8 @@ async function request(url, options = {}) {
   return data;
 }
 
+// --- Local API Endpoints ---
+// Provides functions for interacting with the backend API
 export const api = {
   // Auth & Profile
   checkSession: () => request("/api/check_session"),

@@ -4,9 +4,12 @@ import { api } from "../services/localApi";
 import RivetPanel from "../components/RivetPanel";
 import styles from "../styles/Assistant.module.css";
 
+// Key names for storing thread and selected mission in session storage
 const THREAD_KEY = "taskstar_assistant_thread";
 const MISSION_KEY = "taskstar_assistant_mission_id";
 
+// Assistant Page Component for handling AI-assisted mission analysis and user interactions
+// Includes mission selection, message threading, and session persistence
 export default function Assistant({ user }) {
   const location = useLocation();
   const incomingMission = location.state?.mission || null;
@@ -81,6 +84,7 @@ export default function Assistant({ user }) {
     }
   }, [location.key, incomingMission, incomingPrompt]);
 
+  // Function for sending a message to the AI assistant and updating the thread
   async function sendMessageToComputer(missionObj, questionText, currentThread) {
     const userMsg = { role: "user", content: questionText };
     const updatedThread = [...currentThread, userMsg];
@@ -121,6 +125,7 @@ export default function Assistant({ user }) {
     sendMessageToComputer(activeMission, question, messages);
   }
 
+  // Function for clearing the current message thread and resetting related state
   function handleClearThread() {
     setMessages([]);
     setError("");

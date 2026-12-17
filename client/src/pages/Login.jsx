@@ -3,6 +3,9 @@ import { api } from "../services/localApi";
 import RivetPanel from "../components/RivetPanel";
 import styles from "../styles/Login.module.css";
 
+// Login Page Component for handling user authentication
+// Supports both login and signup flows
+// Integrates NASA APOD as a dynamic backdrop
 export default function Login({ onLogin }) {
   const [isSignup, setIsSignup] = useState(false);
   const [username, setUsername] = useState("");
@@ -17,6 +20,7 @@ export default function Login({ onLogin }) {
       .catch(() => setApod(null)); // Gracefully falls back to dark space background if offline
   }, []);
 
+  // Function for handling form submission for both login and signup
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
@@ -30,6 +34,8 @@ export default function Login({ onLogin }) {
     }
   }
 
+  // Function for handling demo login
+  // Automatically logs in with predefined demo credentials
   async function handleDemoLogin() {
     try {
       const userData = await api.login({ username: "Demo", password: "password123" });
@@ -38,7 +44,8 @@ export default function Login({ onLogin }) {
       setError("Demo account not found—run python seed.py in server/ first.");
     }
   }
-
+  
+  // Determine the backdrop style based on the NASA APOD data
   const backdropStyle = apod?.image_url
     ? { backgroundImage: `url("${apod.image_url}")` }
     : undefined;

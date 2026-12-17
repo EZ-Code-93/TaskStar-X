@@ -4,6 +4,7 @@ import { SYSTEMS, PRIORITIES } from "../pages/Task";
 import { useSound } from "./SoundContext";
 import styles from "../styles/TaskCard.module.css";
 
+// Task Card Component for displaying mission details and objectives with editing and AI interaction capabilities
 export default function TaskCard({
   mission,
   onToggleMission,
@@ -25,9 +26,9 @@ export default function TaskCard({
   const [editSystem, setEditSystem] = useState(mission.system_category);
   const [editPriority, setEditPriority] = useState(mission.priority);
   const [editDueDate, setEditDueDate] = useState(mission.due_date || "");
-
+  // Sound playback for mission completion
   const { playMissionComplete } = useSound();
-
+ 
   const objectives = mission.objectives || [];
   const completedCount = objectives.filter((o) => o.is_completed).length;
   const hasUnfinishedObjectives = objectives.some((o) => !o.is_completed);
@@ -39,7 +40,7 @@ export default function TaskCard({
       : 0;
   const todayStr = new Date().toISOString().split("T")[0];
   const isOverdue = !mission.is_completed && mission.due_date && mission.due_date < todayStr;
-
+  // function for updating mission details after editing and saving changes
   function handleSaveMissionEdit(e) {
     e.preventDefault();
     if (!editTitle.trim()) return;
@@ -52,7 +53,7 @@ export default function TaskCard({
     });
     setIsEditingMission(false);
   }
-
+  // function for adding a new objective to the mission
   function handleAddObj(e) {
     e.preventDefault();
     if (mission.is_completed || !newObjTitle.trim()) return;
@@ -60,6 +61,7 @@ export default function TaskCard({
     setNewObjTitle("");
   }
 
+  // function for sending AI questions related to the mission
   function handleSendAi(e) {
     e.preventDefault();
     if (!aiQuestion.trim()) return;

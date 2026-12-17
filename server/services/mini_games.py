@@ -15,7 +15,8 @@ MINI_GAME_CONFIG = {
     },
 }
 
-
+# --- Mini Games Service ---
+# Provides functions for managing mini-game access and user rank requirements
 def rank_meets_requirement(user_rank, required_rank):
     if user_rank not in RANK_ORDER or required_rank not in RANK_ORDER:
         return False

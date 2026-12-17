@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 
+// Slide-Over Page Component for displaying content in a sliding panel from the side
 export default function SlideOverPage({ children }) {
   return (
     <motion.div

@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import RivetPanel from "../components/RivetPanel";
 import { mountAsteroidsGame } from "../mini-games/asteroids";
 
+// Asteroids Mini-Game Component
 export default function Asteroids({ onUserUpdate }) {
   const canvasRef = useRef(null);
   const gameRef = useRef(null);
@@ -10,10 +11,12 @@ export default function Asteroids({ onUserUpdate }) {
   const [hud, setHud] = useState({ score: 0, lives: 3, wave: 1, mode: "playing" });
   const [fuelEarned, setFuelEarned] = useState(0);
 
+  // Initialize the Asteroids game when the component mounts
   useEffect(() => {
     onUserUpdateRef.current = onUserUpdate;
   }, [onUserUpdate]);
 
+  // Update the onUserUpdate ref whenever it changes
   useEffect(() => {
     if (!canvasRef.current) return undefined;
     const instance = mountAsteroidsGame(canvasRef.current, {
@@ -43,6 +46,7 @@ export default function Asteroids({ onUserUpdate }) {
         }
       },
     });
+    // Store the game instance in the ref for later use
     gameRef.current = instance;
     return () => {
       instance.destroy();
