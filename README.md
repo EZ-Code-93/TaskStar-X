@@ -3,6 +3,7 @@
 A retro starship style task tracking application that pairs a Python/Flask API with a React/Vite interface. 
 Completing missions and winning (unlocked)mini-games awards fuel cells. Obtaining more fuel-cells increases rank.
 Milestone badges awarded for note creation, journal entries, planetary travel, missions completed, and soon for mini-game victories.
+Includes an assistant for giving insights into missions and providing steps to complete tasks.
 
 ## Features
 

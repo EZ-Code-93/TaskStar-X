@@ -153,10 +153,3 @@
   padding: 4px 10px;
   font-size: 0.74rem;
 }
-
-/* Previous grid layout for quickKeys */
-/* .quickKeys {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-} */
