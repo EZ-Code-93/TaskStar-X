@@ -178,6 +178,9 @@ export default function Home({ user }) {
             <Link to="/profile" className="steel-btn">
               Planetary Travel
             </Link>
+            <Link to="/mini-games" className="steel-btn">
+              Mini-Games
+            </Link>
           </div>
         </RivetPanel>
       </div>

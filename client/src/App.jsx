@@ -14,6 +14,8 @@ import Task from "./pages/Task.jsx";
 import Notes from "./pages/Notes.jsx";
 import Assistant from "./pages/Assistant.jsx";
 import Journal from "./pages/Journal.jsx";
+import MiniGames from "./pages/MiniGames.jsx";
+import Asteroids from "./components/Asteroids.jsx";
 
 function getBadgeKey(badge) {
   return typeof badge === "string" ? badge : badge.key || badge.id || badge.name;
@@ -116,6 +118,8 @@ function App() {
                 <Route path="/notes" element={<SlideOverPage><Notes user={user} setUser={setUser} /></SlideOverPage>} />
                 <Route path="/assistant" element={<SlideOverPage><Assistant user={user} /></SlideOverPage>} />
                 <Route path="/journal" element={<SlideOverPage><Journal user={user} setUser={setUser} /></SlideOverPage>} />
+                <Route path="/mini-games" element={<SlideOverPage><MiniGames user={user} /></SlideOverPage>} />
+                <Route path="/mini-games/asteroids" element={<SlideOverPage><Asteroids /></SlideOverPage>} />
               </Routes>
             </AnimatePresence>
           </main>

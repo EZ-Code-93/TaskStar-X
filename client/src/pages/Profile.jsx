@@ -194,6 +194,9 @@ export default function Profile({ user, setUser }) {
               <Link to="/journal" className="steel-btn">
                 Journal ({user.journal_entries_count} Entries)
               </Link>
+              <Link to="/mini-games" className="steel-btn">
+                Mini-Games
+              </Link>
             </div>
           </RivetPanel>
         </div>
