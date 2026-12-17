@@ -18,7 +18,29 @@ import MiniGames from "./pages/MiniGames.jsx";
 import Asteroids from "./components/Asteroids.jsx";
 
 function getBadgeKey(badge) {
-  return typeof badge === "string" ? badge : badge.key || badge.id || badge.name;
+  if (!badge) return null;
+  if (typeof badge === "string") return badge;
+  return badge.badge_key || badge.key || badge.id || badge.name || null;
+}
+
+function loadSeenBadgeKeys(userId) {
+  try {
+    const raw = localStorage.getItem(`taskstarx_seen_badges_${userId}`);
+    return raw ? new Set(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSeenBadgeKeys(userId, keySet) {
+  try {
+    localStorage.setItem(
+      `taskstarx_seen_badges_${userId}`,
+      JSON.stringify([...keySet])
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
 }
 
 function App() {
@@ -58,32 +80,41 @@ function App() {
   }
 
   useEffect(() => {
-    if (!user) {
+    if (!user?.id) {
       trackedUserIdRef.current = null;
       prevBadgeKeysRef.current = new Set();
       setBadgeQueue([]);
       return;
     }
 
-    const currentBadges = Array.isArray(user.badges) ? user.badges : [];
-    const currentKeys = new Set(currentBadges.map(getBadgeKey));
+    // Do not wipe seen keys if a partial user update omits `badges`
+    if (!Array.isArray(user.badges)) return;
+
+    const currentKeys = user.badges.map(getBadgeKey).filter(Boolean);
 
     if (trackedUserIdRef.current !== user.id) {
       trackedUserIdRef.current = user.id;
-      prevBadgeKeysRef.current = currentKeys;
+      const saved = loadSeenBadgeKeys(user.id);
+      const baseline = saved ? new Set([...saved, ...currentKeys]) : new Set(currentKeys);
+      prevBadgeKeysRef.current = baseline;
+      saveSeenBadgeKeys(user.id, baseline);
       return;
     }
 
-    const newlyEarned = currentBadges.filter(
-      (badge) => !prevBadgeKeysRef.current.has(getBadgeKey(badge))
-    );
-    prevBadgeKeysRef.current = currentKeys;
+    const newlyEarned = user.badges.filter((badge) => {
+      const key = getBadgeKey(badge);
+      return key && !prevBadgeKeysRef.current.has(key);
+    });
 
-    if (newlyEarned.length > 0) {
-      setBadgeQueue((prev) => [...prev, ...newlyEarned]);
-      playBadgeUnlock();
-    }
-  }, [user, playBadgeUnlock]);
+    if (newlyEarned.length === 0) return;
+
+    const updatedSeen = new Set([...prevBadgeKeysRef.current, ...currentKeys]);
+    prevBadgeKeysRef.current = updatedSeen;
+    saveSeenBadgeKeys(user.id, updatedSeen);
+
+    setBadgeQueue((prev) => [...prev, ...newlyEarned]);
+    playBadgeUnlock();
+  }, [user?.id, user?.badges, playBadgeUnlock]);
 
   const handleDismissBadge = () => {
     setBadgeQueue((prev) => {
@@ -118,8 +149,8 @@ function App() {
                 <Route path="/notes" element={<SlideOverPage><Notes user={user} setUser={setUser} /></SlideOverPage>} />
                 <Route path="/assistant" element={<SlideOverPage><Assistant user={user} /></SlideOverPage>} />
                 <Route path="/journal" element={<SlideOverPage><Journal user={user} setUser={setUser} /></SlideOverPage>} />
-                <Route path="/mini-games" element={<SlideOverPage><MiniGames user={user} /></SlideOverPage>} />
-                <Route path="/mini-games/asteroids" element={<SlideOverPage><Asteroids /></SlideOverPage>} />
+                <Route path="/mini-games" element={<SlideOverPage><MiniGames user={user} onUserUpdate={setUser} /></SlideOverPage>} />
+                <Route path="/mini-games/asteroids" element={<SlideOverPage><Asteroids user={user} onUserUpdate={setUser} /></SlideOverPage>} />
               </Routes>
             </AnimatePresence>
           </main>

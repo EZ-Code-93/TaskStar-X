@@ -41,6 +41,11 @@ class JournalEntrySchema(Schema):
     created_at = fields.DateTime(dump_only=True)
     user_id = fields.Int(required=True)
 
+class UserMiniGameSchema(Schema):
+    id = fields.Int(dump_only=True)
+    game_key = fields.Str(required=True)
+    unlocked_at = fields.DateTime(dump_only=True)
+
 class UserSchema(Schema):
     id = fields.Int(dump_only=True)
     username = fields.Str(required=True)
@@ -54,6 +59,8 @@ class UserSchema(Schema):
     planets_visited = fields.Int(dump_only=True)
     journal_entries_count = fields.Int(dump_only=True)
     badges = fields.Nested(UserBadgeSchema, many=True, dump_only=True)
+    mini_games = fields.Nested(UserMiniGameSchema, many=True, dump_only=True)
+
 
 # Pre-instantiated schemas ready to import into app.py
 user_schema = UserSchema()
@@ -70,3 +77,6 @@ notes_schema = NoteSchema(many=True)
 
 journal_schema = JournalEntrySchema()
 journals_schema = JournalEntrySchema(many=True)
+
+mini_game_schema = UserMiniGameSchema()
+mini_games_schema = UserMiniGameSchema(many=True)

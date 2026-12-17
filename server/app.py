@@ -7,14 +7,16 @@ from marshmallow import ValidationError
 from services.nasa_service import get_daily_apod
 from services.ai_service import generate_ai_response
 from services.prompt_builder import build_mission_analysis_prompt
+from services.mini_games import MINI_GAME_CONFIG, rank_meets_requirement, get_current_user
 from config import app, db, api
-from models import User, Mission, Objective, Note, JournalEntry, UserBadge
+from models import User, Mission, Objective, Note, JournalEntry, UserBadge, UserMiniGame
 from schemas import (
     user_schema,
     mission_schema, missions_schema,
     objective_schema,
     note_schema, notes_schema,
     journal_schema, journals_schema,
+    mini_game_schema, mini_games_schema,
 )
 
 # --- Milestone Badge Helper ---
@@ -357,6 +359,106 @@ class NasaApodResource(Resource):
         except RuntimeError as err:
             return {"error": str(err)}, 503
 
+# --- Mini-Games Endpoints ---
+class MiniGameListResource(Resource):
+    def get(self):
+        user = get_current_user()
+        if not user:
+            return {"error": "Unauthorized"}, 401
+
+        unlocked = {
+            row.game_key
+            for row in UserMiniGame.query.filter_by(user_id=user.id).all()
+        }
+
+        games = [
+            {
+                "key": key,
+                "title": cfg["title"],
+                "route": cfg["route"],
+                "min_rank": cfg["min_rank"],
+                "unlock_cost": cfg["unlock_cost"],
+                "wave_reward": cfg["wave_reward"],
+                "unlocked": key in unlocked,
+            }
+            for key, cfg in MINI_GAME_CONFIG.items()
+        ]
+        return {"games": games, "unlocked_keys": sorted(unlocked)}, 200
+
+
+class MiniGameUnlockResource(Resource):
+    def post(self, game_key):
+        user = get_current_user()
+        if not user:
+            return {"error": "Unauthorized"}, 401
+
+        cfg = MINI_GAME_CONFIG.get(game_key)
+        if not cfg:
+            return {"error": "Mini-game not found"}, 404
+
+        existing = UserMiniGame.query.filter_by(
+            user_id=user.id, game_key=game_key
+        ).first()
+        if existing:
+            return {"error": "Mini-game already unlocked"}, 409
+
+        # Uses user.rank if your User model defines that property/column
+        if not rank_meets_requirement(user.rank_title, cfg["min_rank"]):
+            return {
+                "error": f"Requires {cfg['min_rank']} rank or higher."
+            }, 403
+
+        if float(user.current_fuel) < cfg["unlock_cost"]:
+            return {
+                "error": f"Requires {cfg['unlock_cost']:.0f} fuel cells."
+            }, 400
+
+        user.current_fuel = float(user.current_fuel) - cfg["unlock_cost"]
+        db.session.add(UserMiniGame(user_id=user.id, game_key=game_key))
+        db.session.commit()
+
+        return {
+            "game_key": game_key,
+            "current_fuel": float(user.current_fuel),
+            "lifetime_fuel": float(user.lifetime_fuel),
+            "rank_title": user.rank_title,
+        }, 200
+
+
+class MiniGameWaveRewardResource(Resource):
+    def post(self, game_key):
+        user = get_current_user()
+        if not user:
+            return {"error": "Unauthorized"}, 401
+
+        cfg = MINI_GAME_CONFIG.get(game_key)
+        if not cfg:
+            return {"error": "Mini-game not found"}, 404
+
+        unlocked = UserMiniGame.query.filter_by(
+            user_id=user.id, game_key=game_key
+        ).first()
+        if not unlocked:
+            return {"error": "Mini-game is locked"}, 403
+
+        body = request.get_json(silent=True) or {}
+        wave_cleared = body.get("wave_cleared")
+        if not isinstance(wave_cleared, int) or wave_cleared < 1:
+            return {"error": "Invalid wave number"}, 400
+
+        reward = float(cfg["wave_reward"])
+        user.current_fuel = float(user.current_fuel) + reward
+        user.lifetime_fuel = float(user.lifetime_fuel) + reward
+        db.session.commit()
+
+        return {
+            "wave_cleared": wave_cleared,
+            "reward": reward,
+            "current_fuel": float(user.current_fuel),
+            "lifetime_fuel": float(user.lifetime_fuel),
+            "rank_title": user.rank_title,
+        }, 200
+
 # --- Register Routes (Automatically prefixed with /api) ---
 api.add_resource(Signup, "/signup")
 api.add_resource(Login, "/login")
@@ -375,6 +477,9 @@ api.add_resource(JournalResource, "/journal")
 api.add_resource(JournalByIdResource, "/journal/<int:id>")
 api.add_resource(AssistantAnalysis, "/assistant-analysis")
 api.add_resource(NasaApodResource, "/nasa/apod")
+api.add_resource(MiniGameListResource, "/mini-games")
+api.add_resource(MiniGameUnlockResource, "/mini-games/<string:game_key>/unlock")
+api.add_resource(MiniGameWaveRewardResource, "/mini-games/<string:game_key>/wave-reward")
 
 
 if __name__ == "__main__":

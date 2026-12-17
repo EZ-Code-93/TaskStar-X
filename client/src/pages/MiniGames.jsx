@@ -1,36 +1,57 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import RivetPanel from "../components/RivetPanel";
 
-const MINI_GAME_CATALOG = [
-  {
-    key: "asteroids",
-    title: "ASTEROIDS",
-    route: "/mini-games/asteroids",
-    description: "Vector-radar debris interception. Rotate, thrust, and clear incoming waves.",
-  },
-];
+const RANK_ORDER = ["Cadet", "Pilot", "Navigator", "Lieutenant", "Commander"];
 
-function getStorageKey(user) {
-  return `taskstarx_unlocked_games_${user?.id || "guest"}`;
+function meetsRank(userRank, minRank) {
+  return RANK_ORDER.indexOf(userRank) >= RANK_ORDER.indexOf(minRank);
 }
 
-export default function MiniGames({ user }) {
-  const storageKey = getStorageKey(user);
-  const [unlockedKeys, setUnlockedKeys] = useState(() => {
-    try {
-      const saved = localStorage.getItem(storageKey);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+export default function MiniGames({ user, onUserUpdate }) {
+  const [games, setGames] = useState([]);
+  const [error, setError] = useState("");
+  const [loadingKey, setLoadingKey] = useState(null);
 
-  function handleUnlock(gameKey) {
-    if (unlockedKeys.includes(gameKey)) return;
-    const next = [...unlockedKeys, gameKey];
-    setUnlockedKeys(next);
-    localStorage.setItem(storageKey, JSON.stringify(next));
+  useEffect(() => {
+    fetch("/api/mini-games", { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("Failed to load mini-games."))))
+      .then((data) => setGames(data.games || []))
+      .catch((err) => setError(err.message));
+  }, []);
+
+  async function handleUnlock(gameKey) {
+    setError("");
+    setLoadingKey(gameKey);
+    try {
+      const res = await fetch(`/api/mini-games/${gameKey}/unlock`, {
+        method: "POST",
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Unable to unlock module.");
+        return;
+      }
+
+      setGames((prev) =>
+        prev.map((g) => (g.key === gameKey ? { ...g, unlocked: true } : g))
+      );
+      if (onUserUpdate) {
+        onUserUpdate((prev) =>
+          prev
+            ? {
+                ...prev,
+                current_fuel: data.current_fuel ?? prev.current_fuel,
+                lifetime_fuel: data.lifetime_fuel ?? prev.lifetime_fuel,
+                rank_title: data.rank_title ?? prev.rank_title,
+              }
+            : prev
+        );
+      }
+    } finally {
+      setLoadingKey(null);
+    }
   }
 
   return (
@@ -39,12 +60,21 @@ export default function MiniGames({ user }) {
         <div>
           <h2 style={{ margin: "0 0 0.25rem" }}>Auxiliary Recreation Bay</h2>
           <p style={{ margin: 0, opacity: 0.85 }}>
-            Unlock onboard training modules and launch active CRT simulations.
+            Rank: {user?.rank_title || "Cadet"} • Available Fuel: {Number(user?.current_fuel ?? 0).toFixed(1)}
           </p>
         </div>
 
-        {MINI_GAME_CATALOG.map((game) => {
-          const isUnlocked = unlockedKeys.includes(game.key);
+        {error && (
+          <p style={{ margin: 0, color: "#ffb84d" }} role="alert">
+            {error}
+          </p>
+        )}
+
+        {games.map((game) => {
+          const hasRank = meetsRank(user?.rank_title, game.min_rank);
+          const hasFuel = Number(user?.current_fuel ?? 0) >= game.unlock_cost;
+          const canUnlock = hasRank && hasFuel && loadingKey !== game.key;
+
           return (
             <div
               key={game.key}
@@ -59,10 +89,12 @@ export default function MiniGames({ user }) {
             >
               <div>
                 <h3 style={{ margin: "0 0 0.25rem" }}>{game.title}</h3>
-                <p style={{ margin: 0, opacity: 0.85 }}>{game.description}</p>
+                <p style={{ margin: 0, opacity: 0.85 }}>
+                  Requires Rank: {game.min_rank} • Cost: {game.unlock_cost} Fuel Cells • Reward: +{game.wave_reward} Fuel / Wave
+                </p>
               </div>
 
-              {isUnlocked ? (
+              {game.unlocked ? (
                 <Link to={game.route} className="steel-btn btn-orange">
                   Launch {game.title}
                 </Link>
@@ -70,9 +102,16 @@ export default function MiniGames({ user }) {
                 <button
                   type="button"
                   className="steel-btn"
+                  disabled={!canUnlock}
                   onClick={() => handleUnlock(game.key)}
                 >
-                  Unlock Module
+                  {!hasRank
+                    ? `Requires ${game.min_rank}`
+                    : !hasFuel
+                    ? `Need ${game.unlock_cost} Fuel`
+                    : loadingKey === game.key
+                    ? "Unlocking..."
+                    : `Unlock (${game.unlock_cost} Fuel)`}
                 </button>
               )}
             </div>
