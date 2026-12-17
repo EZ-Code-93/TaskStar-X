@@ -38,6 +38,11 @@ Costs:
 Planetary travel: (5 fuel cells)
 
 
-If updating SYSTEMS in Task.py make sure to update seed.py with new systems
 
-add new feature so when you earn a badge a window pop's up showing the badge you've earned. add an exciting sound that plays when window pops up.
+add rewards for mini games
+
+add high score to unlocked mini games on MiniGames.jsx
+
+Add sound and warp modal when user initiates planetary travel
+
+add a mission feature for code related tasks where you can add a link to launch vs code with your project file and a link to the github repository

@@ -5,7 +5,7 @@ import RivetPanel from "../components/RivetPanel";
 import TaskCard from "../components/TaskCard";
 import styles from "../styles/Task.module.css";
 
-export const SYSTEMS = ["General", "Propulsion", "Navigation", "Life Support", "Comms", "Sensors"];
+export const SYSTEMS = ["General", "Technical", "Comms", "Life Support", "Treasury", "Maintenance"];
 export const PRIORITIES = ["Low", "Normal", "High", "Critical"];
 
 export default function Task({ user, setUser }) {
