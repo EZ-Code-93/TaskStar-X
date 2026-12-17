@@ -3,7 +3,10 @@ import { getBadgeByKey } from "../services/assetRegistry";
 import RivetPanel from "./RivetPanel";
 import styles from "../styles/BadgeUnlockModal.module.css";
 
+// Badge Unlock Modal Component
 export default function BadgeModal({ badge, remainingCount = 0, onDismiss }) {
+
+  // Handle keyboard events for dismissing the modal
   useEffect(() => {
     if (!badge) return;
     const handleKeyDown = (e) => {
@@ -16,7 +19,8 @@ export default function BadgeModal({ badge, remainingCount = 0, onDismiss }) {
   }, [badge, onDismiss]);
 
   if (!badge) return null;
-
+  // If no badge is provided, do not render the modal
+  // Retrieve the catalog entry for the badge from the asset registry
   const catalogEntry = getBadgeByKey(badge);
   const title =
     catalogEntry?.label ||

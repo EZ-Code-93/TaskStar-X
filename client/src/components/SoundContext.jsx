@@ -4,15 +4,17 @@ import buttonClickSound from "../assets/sounds/ButtonClick.mp3";
 import badgeSound from "../assets/sounds/BadgeSound.mp3";
 import missionCompleteSound from "../assets/sounds/MissionComplete.mp3";
 
+// Sound Context for managing and playing application sounds
 const SoundContext = createContext();
 
+// Sound Provider Component for wrapping the application and providing sound controls and playback functions
 export function SoundProvider({ children }) {
   // Save preference in localStorage so it persists across refreshes
   const [soundEnabled, setSoundEnabled] = useState(() => {
     const saved = localStorage.getItem("soundEnabled");
     return saved !== null ? JSON.parse(saved) : true;
   });
-
+  // References to audio elements for different sounds
   const transitionAudioRef = useRef(null);
   const buttonAudioRef = useRef(null);
   const badgeAudioRef = useRef(null);
@@ -26,6 +28,7 @@ export function SoundProvider({ children }) {
     });
   };
 
+  // Play the page transition sound
   const playTransition = () => {
     if (!soundEnabled) return;
     if (!transitionAudioRef.current) {
@@ -36,6 +39,7 @@ export function SoundProvider({ children }) {
     transitionAudioRef.current.play().catch(() => {});
   };
 
+  // Play the button click sound
   const playClick = () => {
     if (!soundEnabled) return;
     if (!buttonAudioRef.current) {
@@ -63,6 +67,7 @@ export function SoundProvider({ children }) {
     badgeAudioRef.current = audio;
   }, []);
 
+  // Play the badge unlock sound
   const playBadgeUnlock = useCallback(() => {
     if (!soundEnabled || !badgeAudioRef.current) return;
     badgeAudioRef.current.currentTime = 0;
@@ -78,6 +83,7 @@ export function SoundProvider({ children }) {
     missionCompleteAudioRef.current = audio;
   }, []);
 
+  // Play the mission complete sound
   const playMissionComplete = useCallback(() => {
     if (!soundEnabled || !missionCompleteAudioRef.current) return;
     missionCompleteAudioRef.current.currentTime = 0;

@@ -4,6 +4,8 @@ from html import unescape
 from datetime import date
 import requests
 
+# --- NASA Service ---
+# Provides functions for fetching and caching NASA's Astronomy Picture of the Day (APOD)
 NASA_APOD_URL = "https://science.nasa.gov/wp-json/wp/v2/apod-basic/"
 
 # In-memory cache so NASA's API is only called once per day

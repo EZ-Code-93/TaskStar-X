@@ -2,12 +2,15 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import RivetPanel from "../components/RivetPanel";
 
+// Rank order and utility function for checking if a user meets the required rank for a mini-game
 const RANK_ORDER = ["Cadet", "Pilot", "Navigator", "Lieutenant", "Commander"];
 
 function meetsRank(userRank, minRank) {
   return RANK_ORDER.indexOf(userRank) >= RANK_ORDER.indexOf(minRank);
 }
 
+// MiniGames Page Component for displaying and managing available mini-games
+// Handles unlocking games based on user rank and fuel availability
 export default function MiniGames({ user, onUserUpdate }) {
   const [games, setGames] = useState([]);
   const [error, setError] = useState("");

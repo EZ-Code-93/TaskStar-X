@@ -5,9 +5,14 @@ import RivetPanel from "../components/RivetPanel";
 import TaskCard from "../components/TaskCard";
 import styles from "../styles/Task.module.css";
 
+// Available system categories for missions
 export const SYSTEMS = ["General", "Technical", "Comms", "Life Support", "Treasury", "Maintenance"];
+// Available priority levels for missions
 export const PRIORITIES = ["Low", "Normal", "High", "Critical"];
 
+// Task Page Component for managing missions and objectives
+// Supports creating, editing, completing, and deleting missions
+// Integrates with the user's session to track rewards and mission status
 export default function Task({ user, setUser }) {
   const navigate = useNavigate();
   const [missions, setMissions] = useState([]);
@@ -32,12 +37,16 @@ export default function Task({ user, setUser }) {
       .finally(() => setLoading(false));
   }, [user?.id]);
 
+  // Function for displaying temporary reward notifications to the user
+  // Shows a message banner for a short duration
   function triggerRewardNotice(message) {
     setRewardBanner(message);
     setTimeout(() => setRewardBanner(""), 4500);
   }
 
   // --- Mission CRUD ---
+  // Function for handling mission creation
+  // Validates input and updates the mission list with the new mission
   async function handleCreateMission(e) {
     e.preventDefault();
     if (!title.trim()) return;
@@ -61,6 +70,8 @@ export default function Task({ user, setUser }) {
     }
   }
 
+  // Function for handling mission edits
+  // Updates the mission with the provided changes and refreshes the mission list
   async function handleEditMission(missionId, updates) {
     try {
       const res = await api.updateMission(missionId, updates);
@@ -70,6 +81,8 @@ export default function Task({ user, setUser }) {
     }
   }
 
+  // Function for toggling mission completion status
+  // Updates the mission and rewards the user if applicable
   async function handleToggleMission(mission) {
     try {
       const res = await api.updateMission(mission.id, { is_completed: !mission.is_completed });
@@ -86,6 +99,8 @@ export default function Task({ user, setUser }) {
     }
   }
 
+  // Function for handling mission deletion
+  // Removes the mission from the list and updates the backend accordingly
   async function handleDeleteMission(missionId) {
     try {
       await api.deleteMission(missionId);
@@ -96,6 +111,8 @@ export default function Task({ user, setUser }) {
   }
 
   // --- Objective (Subtask) CRUD ---
+  // Function for adding a new objective to a mission
+  // Updates the mission with the new objective and refreshes the mission list
   async function handleAddObjective(missionId, objTitle) {
     try {
       const createdObj = await api.createObjective({
@@ -112,6 +129,8 @@ export default function Task({ user, setUser }) {
     }
   }
 
+  // Function for toggling objective completion status
+  // Updates the objective and rewards the user if applicable
   async function handleToggleObjective(objective) {
     try {
       const res = await api.updateObjective(objective.id, {
@@ -141,6 +160,8 @@ export default function Task({ user, setUser }) {
     }
   }
 
+  // Function for handling objective deletion
+  // Removes the objective from the mission and updates the backend accordingly
   async function handleDeleteObjective(missionId, objectiveId) {
     try {
       await api.deleteObjective(objectiveId);
@@ -163,6 +184,8 @@ export default function Task({ user, setUser }) {
     });
   }
 
+  // Filter missions based on status and system category
+  // Returns only the missions that match the current filters
   const filteredMissions = missions.filter((m) => {
     if (statusFilter === "ACTIVE" && m.is_completed) return false;
     if (statusFilter === "COMPLETED" && !m.is_completed) return false;

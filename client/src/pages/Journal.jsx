@@ -4,6 +4,9 @@ import { getPlanetByIndex } from "../services/assetRegistry";
 import RivetPanel from "../components/RivetPanel";
 import styles from "../styles/Journal.module.css";
 
+// Journal Page Component for managing and displaying ship's journal entries
+// Includes creation, editing, deletion, and search functionality
+// Displays current planet context for each journal entry
 export default function Journal({ user, setUser }) {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -30,11 +33,13 @@ export default function Journal({ user, setUser }) {
       .finally(() => setLoading(false));
   }, [user?.id]);
 
+  // Function for displaying temporary notices to the user
   function showNotice(msg) {
     setNotice(msg);
     setTimeout(() => setNotice(""), 4500);
   }
 
+  // Function for handling the creation of a new journal entry
   async function handleCreateEntry(e) {
     e.preventDefault();
     if (!title.trim() || !content.trim()) return;
@@ -50,6 +55,7 @@ export default function Journal({ user, setUser }) {
       setContent("");
 
       // Sync journal_entries_count & check for newly unlocked Journal badges
+      // Updates user state and displays appropriate notice based on badge unlock or entry creation
       const prevBadgeCount = (user.badges || []).length;
       const updatedUser = await api.checkSession();
       setUser(updatedUser);
@@ -64,12 +70,14 @@ export default function Journal({ user, setUser }) {
     }
   }
 
+  // Function for initiating the edit mode for a specific journal entry
   function startEdit(entry) {
     setEditingId(entry.id);
     setEditTitle(entry.title);
     setEditContent(entry.content);
   }
 
+  // Function for canceling the edit mode and resetting edit state
   async function handleSaveEdit(e, entryId) {
     e.preventDefault();
     if (!editTitle.trim() || !editContent.trim()) return;
@@ -86,6 +94,7 @@ export default function Journal({ user, setUser }) {
     }
   }
 
+  // Function for handling the deletion of a journal entry
   async function handleDeleteEntry(entryId) {
     try {
       await api.deleteJournal(entryId);
@@ -95,6 +104,7 @@ export default function Journal({ user, setUser }) {
     }
   }
 
+  // Filter journal entries based on the search term entered by the user
   const filteredEntries = entries.filter(
     (entry) =>
       entry.title.toLowerCase().includes(searchTerm.toLowerCase()) ||

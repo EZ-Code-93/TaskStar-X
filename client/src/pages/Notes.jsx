@@ -3,6 +3,10 @@ import { api } from "../services/localApi";
 import RivetPanel from "../components/RivetPanel";
 import styles from "../styles/Notes.module.css";
 
+// Notes Page Component for managing mission logs
+// Supports creating, editing, deleting, and searching notes
+// Displays notices for user actions and badge unlocks
+// Integrates with the user's session to track badge progress
 export default function Notes({ user, setUser }) {
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -32,6 +36,8 @@ export default function Notes({ user, setUser }) {
     setTimeout(() => setNotice(""), 4500);
   }
 
+  // function for handling the creation of a new note
+  // Validates input and updates the notes state upon successful creation
   async function handleCreateNote(e) {
     e.preventDefault();
     if (!title.trim() || !content.trim()) return;
@@ -66,6 +72,8 @@ export default function Notes({ user, setUser }) {
     setEditContent(note.content);
   }
 
+  // function for initiating the edit of a note
+  // Populates the edit form with the note's current data
   async function handleSaveEdit(e, noteId) {
     e.preventDefault();
     if (!editTitle.trim() || !editContent.trim()) return;
@@ -82,6 +90,8 @@ export default function Notes({ user, setUser }) {
     }
   }
 
+  // function for handling the deletion of a note
+  // Updates the notes state upon successful deletion
   async function handleDeleteNote(noteId) {
     try {
       await api.deleteNote(noteId);
@@ -91,6 +101,8 @@ export default function Notes({ user, setUser }) {
     }
   }
 
+  // Filter notes based on the search term entered by the user
+  // Matches against both the title and content of each note
   const filteredNotes = notes.filter(
     (n) =>
       n.title.toLowerCase().includes(searchTerm.toLowerCase()) ||

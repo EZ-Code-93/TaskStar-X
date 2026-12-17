@@ -6,6 +6,7 @@ import RivetPanel from "../components/RivetPanel";
 import ProgressBar from "../components/ProgressBar";
 import styles from "../styles/Home.module.css";
 
+// Rank thresholds for calculating progress toward next rank
 const RANK_THRESHOLDS = [
   { title: "Cadet", min: 0, next: 25 },
   { title: "Pilot", min: 25, next: 50 },
@@ -14,6 +15,8 @@ const RANK_THRESHOLDS = [
   { title: "Commander", min: 150, next: 150 },
 ];
 
+// Home Page Component for displaying user telemetry, mission status, and rank progression
+// Includes ship readiness, active and completed missions, and APOD integration
 export default function Home({ user }) {
   const [missions, setMissions] = useState([]);
   const [loading, setLoading] = useState(true);
