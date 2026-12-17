@@ -90,7 +90,7 @@ export default function MiniGames({ user, onUserUpdate }) {
               <div>
                 <h3 style={{ margin: "0 0 0.25rem" }}>{game.title}</h3>
                 <p style={{ margin: 0, opacity: 0.85 }}>
-                  Requires Rank: {game.min_rank} • Cost: {game.unlock_cost} Fuel Cells • Reward: +{game.wave_reward} Fuel / Wave
+                  Requires Rank: {game.min_rank} • Cost: {game.unlock_cost} Fuel Cells • Reward: +{game.wave_reward} Fuel-Cell / Wave
                 </p>
               </div>
 
@@ -106,12 +106,12 @@ export default function MiniGames({ user, onUserUpdate }) {
                   onClick={() => handleUnlock(game.key)}
                 >
                   {!hasRank
-                    ? `Requires ${game.min_rank}`
+                    ? `Requires ${game.min_rank} Rank`
                     : !hasFuel
-                    ? `Need ${game.unlock_cost} Fuel`
+                    ? `Requires ${game.unlock_cost} Fuel-Cells`
                     : loadingKey === game.key
                     ? "Unlocking..."
-                    : `Unlock (${game.unlock_cost} Fuel)`}
+                    : `Unlock (${game.unlock_cost} Fuel-Cells)`}
                 </button>
               )}
             </div>

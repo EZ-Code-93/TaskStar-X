@@ -32,7 +32,7 @@ export default function Login({ onLogin }) {
 
   async function handleDemoLogin() {
     try {
-      const userData = await api.login({ username: "ezra", password: "password123" });
+      const userData = await api.login({ username: "Demo", password: "password123" });
       onLogin(userData);
     } catch (err) {
       setError("Demo account not found—run python seed.py in server/ first.");
@@ -75,7 +75,7 @@ export default function Login({ onLogin }) {
                 {isSignup ? "Back to Login" : "New Explorer"}
               </button>
               <button type="button" className="steel-btn" onClick={handleDemoLogin}>
-                Demo Login (Ezra)
+                Demo Login
               </button>
             </div>
           </form>

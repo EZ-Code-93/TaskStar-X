@@ -1,10 +1,11 @@
 from config import app, db
-from models import User, Mission, Objective, Note, JournalEntry, UserBadge
+from models import User, Mission, Objective, Note, JournalEntry, UserBadge, UserMiniGame
 
 def seed_database():
     with app.app_context():
         print("Clearing existing data...")
         # Delete in dependency order so foreign key constraints are respected
+        UserMiniGame.query.delete()
         UserBadge.query.delete()
         Objective.query.delete()
         Mission.query.delete()
@@ -15,10 +16,10 @@ def seed_database():
 
         print("Creating test explorer...")
         explorer = User(
-            username="ezra",
+            username="Demo",
             avatar_url="icon:astronaut",
-            current_fuel=18.5,          # Enough to test planetary travel (5 cells/jump) right away!
-            lifetime_fuel=28.5,         # Qualifies for "Pilot" rank (>= 25 fuel cells)
+            current_fuel=25,          # Enough to test planetary travel (5 cells/jump) right away!
+            lifetime_fuel=45.5,         # Qualifies for "Pilot" rank (>= 25 fuel cells)
             current_planet_index=3,
             missions_completed=6,       # Unlocks "mission_5" badge
             notes_created=5,            # Unlocks "note_5" badge
@@ -33,7 +34,7 @@ def seed_database():
         mission_1 = Mission(
             title="Calibrate Hyperdrive Thrusters",
             description="Align plasma injectors and verify fuel cell output before deep-sector jump.",
-            system_category="Propulsion",
+            system_category="Technical",
             priority="High",
             due_date="2024-06-30",
             is_completed=False,
@@ -44,7 +45,7 @@ def seed_database():
         mission_2 = Mission(
             title="Scan Outer Rim Asteroid Belt",
             description="Run long-range telemetry sweep for incoming mineral clusters and hazards.",
-            system_category="Navigation",
+            system_category="Technical",
             priority="Normal",
             due_date=None,
             is_completed=False,
