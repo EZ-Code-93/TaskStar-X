@@ -29,6 +29,7 @@ class User(db.Model):
     notes = db.relationship("Note", back_populates="user", cascade="all, delete-orphan")
     journal_entries = db.relationship("JournalEntry", back_populates="user", cascade="all, delete-orphan")
     badges = db.relationship("UserBadge", back_populates="user", cascade="all, delete-orphan")
+    mini_games = db.relationship("UserMiniGame", back_populates="user", cascade="all, delete-orphan")
 
     # Password Hashing & Authentication
     @hybrid_property
@@ -56,6 +57,19 @@ class User(db.Model):
             return "Pilot"
         return "Cadet"
 
+class UserMiniGame(db.Model):
+    __tablename__ = "user_mini_games"
+    __table_args__ = (
+        db.UniqueConstraint("user_id", "game_key", name="uq_user_mini_game"),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    game_key = db.Column(db.String(50), nullable=False)
+    unlocked_at = db.Column(db.DateTime, default=db.func.now(), nullable=False)
+
+    # Relationships
+    user = db.relationship("User", back_populates="mini_games")
     
 class Mission(db.Model):
     __tablename__ = "missions"

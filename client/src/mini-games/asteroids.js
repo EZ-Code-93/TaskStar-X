@@ -76,7 +76,7 @@ function createShip() {
   };
 }
 
-export function mountAsteroidsGame(canvas, { onHudUpdate } = {}) {
+export function mountAsteroidsGame(canvas, { onHudUpdate, onWaveCleared, onRestart } = {}) {
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
   const ctx = canvas.getContext("2d");
@@ -151,6 +151,7 @@ export function mountAsteroidsGame(canvas, { onHudUpdate } = {}) {
   function restart() {
     state = createInitialState();
     fireTimer = 0;
+    if (onRestart) onRestart();
     emitHud();
   }
 
@@ -281,8 +282,10 @@ export function mountAsteroidsGame(canvas, { onHudUpdate } = {}) {
 
     // Advance wave when sector clears
     if (state.asteroids.length === 0) {
+      const clearedWave = state.wave;
       state.wave += 1;
       state.asteroids = spawnWave(state.wave, state.ship);
+      if (onWaveCleared) onWaveCleared(clearedWave);
       emitHud();
     }
   }
