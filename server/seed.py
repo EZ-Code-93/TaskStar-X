@@ -18,7 +18,7 @@ def seed_database():
         explorer = User(
             username="Demo",
             avatar_url="icon:astronaut",
-            current_fuel=25,          # Enough to test planetary travel (5 cells/jump) right away!
+            current_fuel=45.5,          # Enough to test planetary travel (5 cells/jump) right away!
             lifetime_fuel=45.5,         # Qualifies for "Pilot" rank (>= 25 fuel cells)
             current_planet_index=3,
             missions_completed=6,       # Unlocks "mission_5" badge

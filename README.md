@@ -49,9 +49,10 @@ Badges: (25)
 (5) journal entries (5,10,15,25,50)
 
 Mini games: (3) (Currently Inluded: 1)
-(Rank "Navigator" + 25 fuel cells to unlock game #1) 1 fuel cell per wave defeated
-(Rank "Lieutenant" + 50 fuel cells to unlock game #2) Reward: Undetermined
-(Rank "Commander" + 100 fuel cells to unlock game #3) Reward: Undetermined
+Asteroids - (Rank "Navigator" + 25 fuel cells to unlock game #1) 1 fuel cell per wave defeated
+Snake - (Rank "Navigator" + 25 fuel cells to unlock game #2) Reward: Undetermined
+Brick Breaker - (Rank "Lieutenant" + 50 fuel cells to unlock game #3) Reward: Undetermined
+Centipede - (Rank "Commander" + 100 fuel cells to unlock game #4) Reward: Undetermined
 (5) badges for mini game victories (Currently Unavailable)
 
 
@@ -215,6 +216,8 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 
 - Create and add badges for mini games
 
+- Add a button to switch the nasa apod fetched image of the day. Limit switches to 5 (default is once per day automatically)
+
 - Add additional mini-games
 
 - Add style modules for MiniGames.jsx and Asteroids.jsx
@@ -239,4 +242,4 @@ Overall I am happy with the design and functionality of the application.
 There are a few things I would like to update in regards to the code base, these include: 
 - Moving all functions into helper files so page files remain clean and focused on rendering
 - Removing all inline styling from pages and handling all styles inside dedicated style modules
-- Set up unit test files for front end and back end so future changes can follow TDD practices and help guide against code breakage
+- Setting up unit test files for front end and back end so future changes can follow TDD practices and help guide against code breakage

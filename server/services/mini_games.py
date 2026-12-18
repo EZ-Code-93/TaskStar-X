@@ -4,7 +4,7 @@ from config import db
 
 RANK_ORDER = ["Cadet", "Pilot", "Navigator", "Lieutenant", "Commander"]
 
-# Active catalog: game #1 live now; #2 (Lieutenant, 50.0) and #3 (Commander, 100.0) planned
+# Active catalog: game #1 Asteroids & #2 Snake live now; #3 (Lieutenant, 50.0) and #4 (Commander, 100.0) planned
 MINI_GAME_CONFIG = {
     "asteroids": {
         "title": "ASTEROIDS",
@@ -12,6 +12,15 @@ MINI_GAME_CONFIG = {
         "min_rank": "Navigator",
         "unlock_cost": 25.0,
         "wave_reward": 1.0,
+        "reward_unit": "Wave"
+    },
+    "snake": {
+        "title": "SNAKE",
+        "route": "/mini-games/snake",
+        "min_rank": "Navigator",
+        "unlock_cost": 25.0,
+        "wave_reward": 1.0,
+        "reward_unit": "5 Pickups"
     },
 }
 
