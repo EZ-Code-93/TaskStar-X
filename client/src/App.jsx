@@ -16,6 +16,7 @@ import Assistant from "./pages/Assistant.jsx";
 import Journal from "./pages/Journal.jsx";
 import MiniGames from "./pages/MiniGames.jsx";
 import Asteroids from "./components/Asteroids.jsx";
+import Snake from "./components/Snake.jsx";
 
 // --- Badge Management Helpers ---
 // Functions for handling badge keys and local storage of seen badges
@@ -158,6 +159,7 @@ function App() {
                 <Route path="/journal" element={<SlideOverPage><Journal user={user} setUser={setUser} /></SlideOverPage>} />
                 <Route path="/mini-games" element={<SlideOverPage><MiniGames user={user} onUserUpdate={setUser} /></SlideOverPage>} />
                 <Route path="/mini-games/asteroids" element={<SlideOverPage><Asteroids user={user} onUserUpdate={setUser} /></SlideOverPage>} />
+                <Route path="/mini-games/snake" element={<SlideOverPage><Snake user={user} onUserUpdate={setUser} /></SlideOverPage>} />
               </Routes>
             </AnimatePresence>
           </main>

@@ -384,6 +384,7 @@ class MiniGameListResource(Resource):
                 "min_rank": cfg["min_rank"],
                 "unlock_cost": cfg["unlock_cost"],
                 "wave_reward": cfg["wave_reward"],
+                "reward_unit": cfg.get("reward_unit", "Wave"),
                 "unlocked": key in unlocked,
             }
             for key, cfg in MINI_GAME_CONFIG.items()
