@@ -10,7 +10,7 @@ Includes an assistant for giving insights into missions and providing steps to c
 - **Command Deck (`Home.jsx`)**: Main dashboard showing your daily NASA APOD feed and auxiliary switches, 
 including the link into the mini-games bay.
 - **Missions & Objectives (`Task.jsx`, `TaskCard.jsx`)**: Create, edit, filter, and finish tasks grouped by ship system 
-(such as General, Technical, Comms, Life Support, Treasury, and Maintenance), priority, and optional deadlines. 
+(such as General, Technical, Rations, Life Support, Treasury, and Maintenance), priority, and optional deadlines. 
 Each objective grants `+0.5` fuel cells, and finishing a mission grants `+2.5` fuel cells once all objectives are checked off.
 - **Mission Log (`Notes.jsx`)**: Persistent scratchpad for mission notes.
 - **Journal (`Journal.jsx`)**: Personal journal that tags entries with your active planet index.
@@ -215,6 +215,8 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 ## Upcoming Developments
 
 - Create and add badges for mini games
+
+- Award fuel-cells for earning a badge
 
 - Add a button to switch the nasa apod fetched image of the day. Limit switches to 5 (default is once per day automatically)
 
