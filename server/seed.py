@@ -4,15 +4,36 @@ from models import User, Mission, Objective, Note, JournalEntry, UserBadge, User
 def seed_database():
     with app.app_context():
         print("Clearing existing data...")
-        # Delete in dependency order so foreign key constraints are respected
-        UserMiniGame.query.delete()
-        UserBadge.query.delete()
-        Objective.query.delete()
-        Mission.query.delete()
-        Note.query.delete()
-        JournalEntry.query.delete()
-        User.query.delete()
-        db.session.commit()
+        # Comment out the section below and un-comment the code further down for deleting all data.
+        # With segment only clears data related to the Demo user, preserving other users and data.
+        demo_user = User.query.filter_by(username="Demo").first()
+        
+        if demo_user:
+            # 1. Delete records linked directly to demo_user's missions
+            demo_mission_ids = [m.id for m in Mission.query.filter_by(user_id=demo_user.id).all()]
+            if demo_mission_ids:
+                Objective.query.filter(Objective.mission_id.in_(demo_mission_ids)).delete(synchronize_session=False)
+            
+            # 2. Delete records linked directly to demo_user
+            UserMiniGame.query.filter_by(user_id=demo_user.id).delete()
+            UserBadge.query.filter_by(user_id=demo_user.id).delete()
+            Mission.query.filter_by(user_id=demo_user.id).delete()
+            Note.query.filter_by(user_id=demo_user.id).delete()
+            JournalEntry.query.filter_by(user_id=demo_user.id).delete()
+            
+            # 3. Delete the Demo user itself
+            db.session.delete(demo_user)
+            db.session.commit()
+   
+        # # Delete in dependency order so foreign key constraints are respected. delete's all data
+        # UserMiniGame.query.delete()
+        # UserBadge.query.delete()
+        # Objective.query.delete()
+        # Mission.query.delete()
+        # Note.query.delete()
+        # JournalEntry.query.delete()
+        # User.query.delete()
+        # db.session.commit()
 
         print("Creating test explorer...")
         explorer = User(
@@ -34,7 +55,7 @@ def seed_database():
         mission_1 = Mission(
             title="Calibrate Hyperdrive Thrusters",
             description="Align plasma injectors and verify fuel cell output before deep-sector jump.",
-            system_category="Technical",
+            system_category="Maintenance",
             priority="High",
             due_date="2024-06-30",
             is_completed=False,
@@ -56,9 +77,9 @@ def seed_database():
         mission_3 = Mission(
             title="Restore Subspace Relay Array",
             description="Re-establish encrypted comms link with Command Deck.",
-            system_category="Comms",
+            system_category="Maintenance",
             priority="Low",
-            due_date="2027-01-05",
+            due_date="2030-01-05",
             is_completed=True,
             reward_claimed=True,
             user_id=explorer.id,

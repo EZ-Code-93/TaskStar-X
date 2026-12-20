@@ -6,7 +6,7 @@ import TaskCard from "../components/TaskCard";
 import styles from "../styles/Task.module.css";
 
 // Available system categories for missions
-export const SYSTEMS = ["General", "Technical", "Comms", "Life Support", "Treasury", "Maintenance"];
+export const SYSTEMS = ["General", "Technical", "Rations", "Life Support", "Treasury", "Maintenance"];
 // Available priority levels for missions
 export const PRIORITIES = ["Low", "Normal", "High", "Critical"];
 
