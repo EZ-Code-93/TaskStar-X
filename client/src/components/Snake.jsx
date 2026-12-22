@@ -53,24 +53,18 @@ export default function Snake({ onUserUpdate }) {
 
   return (
     <RivetPanel>
-      <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+      <div className={styles["snakeContainer"]}>
         <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: "0.75rem",
-          }}
+          className={styles["snakeHeader"]}
         >
-          <div style={{ display: "flex", gap: "1.25rem", fontFamily: "monospace", flexWrap: "wrap" }}>
+          <div className={styles["snakeStats"]}>
             <span>SCORE: {hud.score}</span>
             <span>STAGE: {hud.stage}</span>
             <span>LENGTH: {hud.length}</span>
             <span>Fuel_Cells Earned: {fuelEarned}</span>
           </div>
 
-          <div style={{ display: "flex", gap: "0.5rem" }}>
+          <div className={styles["snakeControls"]}>
             <button
               type="button"
               className="steel-btn"
@@ -86,19 +80,11 @@ export default function Snake({ onUserUpdate }) {
 
         <canvas
           ref={canvasRef}
-          style={{
-            width: "100%",
-            maxWidth: "720px",
-            height: "auto",
-            display: "block",
-            margin: "0 auto",
-            borderRadius: "4px",
-            border: "2px solid #2e3b33",
-          }}
+          className={styles["snakeCanvas"]}
         />
 
-        <p style={{ margin: 0, textAlign: "center", fontSize: "0.85rem", opacity: 0.8 }}>
-          Steer: Arrow Keys or WASD • +1 Fuel Cell every 5 pickups • Restart: R
+        <p className={styles["snakeInstructions"]}>
+          Steer: Arrow Keys or WASD • Restart: R • +1 Fuel Cell / 5 pickups
         </p>
       </div>
     </RivetPanel>
