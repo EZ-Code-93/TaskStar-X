@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import RivetPanel from "../components/RivetPanel";
 import { mountAsteroidsGame } from "../mini-games/asteroids";
+import styles from "../styles/Asteroids.module.css";
 
 // Asteroids Mini-Game Component
 export default function Asteroids({ onUserUpdate }) {

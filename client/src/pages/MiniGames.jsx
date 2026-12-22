@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import RivetPanel from "../components/RivetPanel";
+import styles from "../styles/MiniGames.module.css";
 
 // Rank order and utility function for checking if a user meets the required rank for a mini-game
 const RANK_ORDER = ["Cadet", "Pilot", "Navigator", "Lieutenant", "Commander"];

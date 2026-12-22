@@ -216,6 +216,18 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 
 - Create and add badges for mini games
 
+- Currently longer task descriptions compress the complete mission button. Fix it so button retains its size.
+
+- Persist current mission filter selection through page changes
+
+- Consider adding a completed timestamp when missions are marked complete so if it is a recurring task you can see when it was last done.
+
+- Consider adding a Rations page where you can store a list of all food you currently have and can ask AI what meals you could make with those ingredients
+
+- Consider adding a Recipes page for persisting recipes. Include a print function for printing out one of your recipes.
+
+- Add sound for checking off objectives
+
 - Award fuel-cells for earning a badge
 
 - Add a button to switch the nasa apod fetched image of the day. Limit switches to 5 (default is once per day automatically)
