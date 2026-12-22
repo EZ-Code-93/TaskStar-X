@@ -60,16 +60,16 @@ export default function MiniGames({ user, onUserUpdate }) {
 
   return (
     <RivetPanel>
-      <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-        <div>
-          <h2 style={{ margin: "0 0 0.25rem" }}>Auxiliary Recreation Bay</h2>
-          <p style={{ margin: 0, opacity: 0.85 }}>
+      <div className={styles["gameGrid"]}>
+        <div className={styles["gameGridHeader"]}>
+          <h2>Auxiliary Recreation Bay</h2>
+          <p>
             Rank: {user?.rank_title || "Cadet"} • Available Fuel: {Number(user?.current_fuel ?? 0).toFixed(1)}
           </p>
         </div>
 
         {error && (
-          <p style={{ margin: 0, color: "#ffb84d" }} role="alert">
+          <p className={styles["error-message"]} role="alert">
             {error}
           </p>
         )}
@@ -82,18 +82,11 @@ export default function MiniGames({ user, onUserUpdate }) {
           return (
             <div
               key={game.key}
-              className="recessed-box"
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: "1rem",
-                padding: "1rem",
-              }}
+              className={`recessed-box ${styles["gameGridItem"]}`}
             >
-              <div>
-                <h3 style={{ margin: "0 0 0.25rem" }}>{game.title}</h3>
-                <p style={{ margin: 0, opacity: 0.85 }}>
+              <div className={styles["gameTitle"]}>
+                <h3>{game.title}</h3>
+                <p>
                   Requires Rank: {game.min_rank} • Cost: {game.unlock_cost} Fuel Cells • Reward: +{game.wave_reward} Fuel-Cell / {game.reward_unit || "Wave"}
                 </p>
               </div>
