@@ -57,24 +57,18 @@ export default function Asteroids({ onUserUpdate }) {
 
   return (
     <RivetPanel>
-      <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+      <div className={styles["asteroidsContainer"]}>
         <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: "0.75rem",
-          }}
+          className={styles["asteroidsHeader"]}
         >
-          <div style={{ display: "flex", gap: "1.25rem", fontFamily: "monospace" }}>
+          <div className={styles["asteroidsStats"]}>
             <span>SCORE: {hud.score}</span>
             <span>FUEL-CELLS EARNED: {fuelEarned}</span>
             <span>WAVE: {hud.wave}</span>
             <span>HULLS: {hud.lives}</span>
           </div>
 
-          <div style={{ display: "flex", gap: "0.5rem" }}>
+          <div className={styles["asteroidsControls"]}>
             <button
               type="button"
               className="steel-btn"
@@ -90,19 +84,11 @@ export default function Asteroids({ onUserUpdate }) {
 
         <canvas
           ref={canvasRef}
-          style={{
-            width: "100%",
-            maxWidth: "760px",
-            height: "auto",
-            display: "block",
-            margin: "0 auto",
-            borderRadius: "4px",
-            border: "2px solid #2e3b33",
-          }}
+          className={styles["asteroidsCanvas"]}
         />
 
-        <p style={{ margin: 0, textAlign: "center", fontSize: "0.85rem", opacity: 0.8 }}>
-          Rotate: Left/Right or A/D • Thrust: Up or W • Fire: Space • Restart: R
+        <p className={styles["asteroidsInstructions"]}>
+          Rotate: Left/Right or A/D • Thrust: Up or W • Fire: Space • Restart: R • +1 Fuel Cell / Wave Cleared
         </p>
       </div>
     </RivetPanel>
