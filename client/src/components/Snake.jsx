@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import RivetPanel from "./RivetPanel";
 import { mountSnakeGame } from "../mini-games/snake";
+import styles from "../styles/Snake.module.css";
 
 export default function Snake({ onUserUpdate }) {
   const canvasRef = useRef(null);
