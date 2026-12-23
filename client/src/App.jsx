@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Routes, Route, useLocation } from "react-router";
 import { api } from "./services/localApi";
+import { useBadgeQueue } from "./services/badgeHelpers.js";
 import { useSound } from "./components/SoundContext.jsx";
 import { AnimatePresence } from "motion/react";
 import BadgeModal from "./components/BadgeUnlockModal.jsx";
@@ -18,34 +19,6 @@ import MiniGames from "./pages/MiniGames.jsx";
 import Asteroids from "./components/Asteroids.jsx";
 import Snake from "./components/Snake.jsx";
 
-// --- Badge Management Helpers ---
-// Functions for handling badge keys and local storage of seen badges
-function getBadgeKey(badge) {
-  if (!badge) return null;
-  if (typeof badge === "string") return badge;
-  return badge.badge_key || badge.key || badge.id || badge.name || null;
-}
-
-function loadSeenBadgeKeys(userId) {
-  try {
-    const raw = localStorage.getItem(`taskstarx_seen_badges_${userId}`);
-    return raw ? new Set(JSON.parse(raw)) : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveSeenBadgeKeys(userId, keySet) {
-  try {
-    localStorage.setItem(
-      `taskstarx_seen_badges_${userId}`,
-      JSON.stringify([...keySet])
-    );
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
 // --- Main Application Component ---
 // Handles user session, routing, and badge notifications
 function App() {
@@ -56,11 +29,8 @@ function App() {
   const { playTransition } = useSound();
   const isInitialMount = useRef(true);
 
-  const { playBadgeUnlock } = useSound();
-  const [badgeQueue, setBadgeQueue] = useState([]);
-  const trackedUserIdRef = useRef(null);
-  const prevBadgeKeysRef = useRef(new Set());
-  
+  const { badgeQueue, handleDismissBadge } = useBadgeQueue(user);
+
   useEffect(() => {
     api
       .checkSession()
@@ -68,7 +38,7 @@ function App() {
       .catch(() => setUser(null))
       .finally(() => setLoading(false));
   }, []);
-  
+
   useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false;
@@ -85,54 +55,6 @@ function App() {
     await api.logout();
     setUser(null);
   }
-
-  useEffect(() => {
-    if (!user?.id) {
-      trackedUserIdRef.current = null;
-      prevBadgeKeysRef.current = new Set();
-      setBadgeQueue([]);
-      return;
-    }
-
-    // Do not wipe seen keys if a partial user update omits `badges`
-    if (!Array.isArray(user.badges)) return;
-
-    const currentKeys = user.badges.map(getBadgeKey).filter(Boolean);
-    // Convert the current badge keys into a set for easy comparison
-    if (trackedUserIdRef.current !== user.id) {
-      trackedUserIdRef.current = user.id;
-      const saved = loadSeenBadgeKeys(user.id);
-      const baseline = saved ? new Set([...saved, ...currentKeys]) : new Set(currentKeys);
-      prevBadgeKeysRef.current = baseline;
-      saveSeenBadgeKeys(user.id, baseline);
-      return;
-    }
-    // Determine which badges have been newly earned since the last check
-    const newlyEarned = user.badges.filter((badge) => {
-      const key = getBadgeKey(badge);
-      return key && !prevBadgeKeysRef.current.has(key);
-    });
-
-    if (newlyEarned.length === 0) return;
-    // Update the set of seen badge keys with the newly earned badges
-    const updatedSeen = new Set([...prevBadgeKeysRef.current, ...currentKeys]);
-    prevBadgeKeysRef.current = updatedSeen;
-    saveSeenBadgeKeys(user.id, updatedSeen);
-
-    setBadgeQueue((prev) => [...prev, ...newlyEarned]);
-    playBadgeUnlock();
-  }, [user?.id, user?.badges, playBadgeUnlock]);
-  // --- Badge Dismiss Handler ---
-  // Removes the top badge from the queue and plays the unlock sound if more badges remain
-  const handleDismissBadge = () => {
-    setBadgeQueue((prev) => {
-      const next = prev.slice(1);
-      if (next.length > 0) {
-        playBadgeUnlock();
-      }
-      return next;
-    });
-  };
 
   return (
     <div className="app-chassis">
