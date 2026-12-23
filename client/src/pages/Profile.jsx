@@ -113,8 +113,7 @@ export default function Profile({ user, setUser }) {
             rightSlot={
               <button
                 type="button"
-                className="steel-btn"
-                style={{ padding: "4px 10px", fontSize: "0.75rem" }}
+                className={`steel-btn ${styles.editAvatarButton}`}
                 onClick={() => setEditingAvatar((prev) => !prev)}
               >
                 {editingAvatar ? "Close" : "Edit ID"}
@@ -129,22 +128,22 @@ export default function Profile({ user, setUser }) {
               >
                 {renderAvatar()}
               </div>
-              <div className="crt-screen" style={{ flex: 1, margin: "12px 0px 12px 0px" }}>
-                <div style={{ fontSize: "1.1rem", fontWeight: 700 }}>
+              <div className={`crt-screen ${styles.userInfo}`}>
+                <div className={styles.username}>
                   {user.username.toUpperCase()}
                 </div>
-                <div style={{ color: "var(--glow-amber)", marginTop: "4px" }}>
+                <div className={styles.userRank}>
                   RANK: {user.rank_title.toUpperCase()}
                 </div>
-                <div style={{ fontSize: "0.78rem", opacity: 0.8, marginTop: "4px" }}>
+                <div className={styles.userBadges}>
                   BADGES: {earnedKeys.size} / {BADGE_CATALOG.length}
                 </div>
               </div>
             </div>
 
             {editingAvatar && (
-              <div className="recessed-box" style={{ marginBottom: "16px" }}>
-                <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.78rem", justifyContent: "center", display: "flex" }}>
+            <div className={`recessed-box ${styles.editAvatarSection}`}>
+                <div className={styles.crewInsigniaLabel}>
                   SELECT CREW INSIGNIA:
                 </div>
                 <div className={styles.avatarGrid}>
@@ -183,17 +182,17 @@ export default function Profile({ user, setUser }) {
 
             <div className={styles.fuelStats}>
               <div className={`crt-screen ${styles.fuelCard}`}>
-                <span style={{ fontSize: "0.72rem", opacity: 0.8 }}>CURRENT RESERVE</span>
+                <span className={styles.fuelLabel}>CURRENT RESERVE</span>
                 <div className={styles.fuelRow}>
-                  <img src={fuelCellImg} alt="Fuel" style={{ width: "20px", height: "20px" }} />
+                  <img src={fuelCellImg} alt="Fuel" className={styles.fuelIcon} />
                   <span>{Number(user.current_fuel).toFixed(1)}</span>
                 </div>
               </div>
 
               <div className={`crt-screen ${styles.fuelCard}`}>
-                <span style={{ fontSize: "0.72rem", opacity: 0.8 }}>LIFETIME EARNED</span>
+                <span className={styles.fuelLabel}>LIFETIME EARNED</span>
                 <div className={styles.fuelRow}>
-                  <img src={fuelCellImg} alt="Fuel" style={{ width: "20px", height: "20px" }} />
+                  <img src={fuelCellImg} alt="Fuel" className={styles.fuelIcon} />
                   <span>{Number(user.lifetime_fuel).toFixed(1)}</span>
                 </div>
               </div>
@@ -224,7 +223,6 @@ export default function Profile({ user, setUser }) {
             <div className={styles.travelViewport}>
               <div
                 className={`crt-screen ${styles.planetScreen}`}
-                style={{ padding: 0 }}
                 onClick={() => setShowLargePlanet(true)}
               >
                 <img
@@ -236,13 +234,13 @@ export default function Profile({ user, setUser }) {
               </div>
 
               {travelStatus && (
-                <div className="crt-screen" style={{ color: "var(--glow-amber)", fontSize: "0.85rem" }}>
+                <div className={`crt-screen ${styles.travelStatus}`}>
                   {travelStatus}
                 </div>
               )}
 
               <div className={styles.travelControls}>
-                <div className="crt-screen" style={{ padding: "8px 12px", fontSize: "0.82rem" }}>
+                <div className={`crt-screen ${styles.sectorsExplored}`}>
                   SECTORS EXPLORED: {user.planets_visited} / 50 • JUMP COST: 5.0 CELLS
                 </div>
 

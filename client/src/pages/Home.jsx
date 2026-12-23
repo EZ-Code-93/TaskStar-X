@@ -91,7 +91,7 @@ export default function Home({ user }) {
         <RivetPanel
           title="Priority Mission Queue"
           rightSlot={
-            <Link to="/task" className="steel-btn" style={{ textDecoration: "none" }}>
+            <Link to="/task" className={`steel-btn ${styles.missionLink}`}>
               Open Mission Control
             </Link>
           }
@@ -115,7 +115,7 @@ export default function Home({ user }) {
                       </div>
                       <strong>{mission.title}</strong>
                     </div>
-                    <span className="crt-screen" style={{ padding: "4px 10px", fontSize: "0.8rem" }}>
+                    <span className={`crt-screen` + ` ${styles.missionObjectiveStatus}`}>
                       {objs.length > 0 ? `${doneObjs}/${objs.length} OBJ` : "ACTIVE"}
                     </span>
                   </div>
@@ -135,7 +135,7 @@ export default function Home({ user }) {
               alt={currentPlanet.name}
               className={styles.planetImage}
             />
-            <div style={{ width: "100%", display: "flex", justifyContent: "space-between", fontSize: "0.82rem" }}>
+            <div className={styles.viewportInfo}>
               <span>ORBITAL LOCK: {currentPlanet.name.toUpperCase()}</span>
               <span>RESERVE: {Number(user.current_fuel).toFixed(1)} CELLS</span>
             </div>

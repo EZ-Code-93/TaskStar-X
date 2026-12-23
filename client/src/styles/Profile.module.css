@@ -133,6 +133,7 @@
   cursor: zoom-in;
   overflow: hidden;
   border-radius: 6px;
+  padding: 0;
 }
 
 .planetImg {
@@ -224,4 +225,62 @@
   object-fit: contain;
   border-radius: 6px;
   background: #050709;
+}
+
+.editAvatarButton {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+}
+
+.userInfo {
+  flex: 1;
+  margin: 12px 0px 12px 0px;
+}
+
+.username {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.userRank {
+  color: var(--glow-amber);
+  margin-top: 4px;
+}
+
+.userBadges {
+  font-size: 0.78rem;
+  font-weight: 600;
+  opacity: 0.8;
+  margin-top: 4px;
+}
+
+.editAvatarSection {
+  margin-bottom: 16px;
+}
+
+.crewInsigniaLabel {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  justify-content: center;
+  display: flex;
+}
+
+.travelStatus {
+  font-size: 0.85rem;
+  color: var(--glow-amber);
+}
+
+.sectorsExplored {
+  font-size: 0.82rem;
+  padding: 8px 12px;
+}
+
+.fuelIcon {
+  width: 20px;
+  height: 20px;
+}
+
+.fuelLabel {
+  font-size: 0.72rem;
+  opacity: 0.8;
 }

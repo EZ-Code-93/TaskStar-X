@@ -75,11 +75,27 @@
   color: var(--glow-amber);
 }
 
+.missionLink {
+  text-decoration: none;
+}
+
+.missionObjectiveStatus {
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+
 .viewportFrame {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
+}
+
+.viewportInfo {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
 }
 
 .planetImage {
