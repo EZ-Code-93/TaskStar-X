@@ -63,6 +63,12 @@
   font-size: 0.76rem;
 }
 
+.filterSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .missionFeed {
   display: flex;
   flex-direction: column;
@@ -77,4 +83,9 @@
   border-color: var(--glow-amber);
   color: var(--glow-amber);
   text-shadow: 0 0 6px rgba(255, 157, 0, 0.5);
+}
+
+.toastButton {
+  padding: 2px 8px;
+  font-size: 0.75rem;
 }

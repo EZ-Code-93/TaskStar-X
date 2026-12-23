@@ -199,8 +199,7 @@ export default function Task({ user, setUser }) {
         <div className={`crt-screen ${styles.toastBanner}`}>
           <span>⚡ {rewardBanner}</span>
           <button
-            className="steel-btn"
-            style={{ padding: "2px 8px", fontSize: "0.75rem" }}
+            className={`steel-btn ${styles.toastButton}`}
             onClick={() => setRewardBanner("")}
           >
             BACK
@@ -281,7 +280,7 @@ export default function Task({ user, setUser }) {
           </RivetPanel>
 
           <RivetPanel title="Console Filters">
-            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+            <div className={styles.filterSection}>
               <div>
                 <label className={styles.label}>Directive Status</label>
                 <div className={styles.filterGroup}>
