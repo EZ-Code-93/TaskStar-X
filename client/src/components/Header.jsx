@@ -15,13 +15,13 @@ export default function Header({ user, onLogout }) {
 
       {user && (
         <div className={styles.telemetryGroup}>
-          <div className="crt-screen" style={{ padding: "6px 12px", fontSize: "0.85rem" }}>
+          <div className={`crt-screen ${styles["userCrtScreen"]}`}>
             <div>OP: {user.username.toUpperCase()}</div>
             <div>RANK: {user.rank_title.toUpperCase()}</div>
           </div>
 
-          <div className="crt-screen" style={{ display: "flex", alignItems: "center", gap: "8px", padding: "11px 12px" }}>
-            <img src={fuelCellImg} alt="Fuel Cell" style={{ width: "22px", height: "22px" }} />
+          <div className={`crt-screen ${styles["fuelCellCrtScreen"]}`}>
+            <img src={fuelCellImg} alt="Fuel Cell"/>
             <span>{Number(user.current_fuel).toFixed(1)} CELLS</span>
           </div>
 

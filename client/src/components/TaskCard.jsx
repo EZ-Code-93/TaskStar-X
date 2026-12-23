@@ -182,7 +182,7 @@ export default function TaskCard({
       <ul className={styles.objectivesList}>
         {objectives.map((obj) => (
           <li key={obj.id} className={styles.objectiveItem}>
-            <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer" }}>
+            <label className={styles.objectiveLabel}>
               <input
                 type="checkbox"
                 checked={obj.is_completed}
@@ -192,8 +192,7 @@ export default function TaskCard({
             </label>
             {!mission.is_completed && (
               <button
-                className="steel-btn"
-                style={{ padding: "2px 8px", fontSize: "0.75rem" }}
+                className={`steel-btn ${styles.deleteBtn}`}
                 onClick={() => onDeleteObjective(mission.id, obj.id)}
               >
                 ✕
@@ -205,16 +204,18 @@ export default function TaskCard({
 
       {/* Add Objective Inline Form */}
       {!mission.is_completed && (
-        <form onSubmit={handleAddObj} style={{ display: "flex", gap: "8px" }}>
-          <input
-            className="steel-input"
-            placeholder="Add new objective (+0.5 fuel)..."
-            value={newObjTitle}
-            onChange={(e) => setNewObjTitle(e.target.value)}
-          />
-          <button type="submit" className="steel-btn">
-            + Add
-          </button>
+        <form onSubmit={handleAddObj} className={styles.editForm}>
+          <div className={styles.editFormInputAndButton}>
+            <input
+              className="steel-input"
+              placeholder="Add new objective (+0.5 fuel)..."
+              value={newObjTitle}
+              onChange={(e) => setNewObjTitle(e.target.value)}
+            />
+            <button type="submit" className="steel-btn">
+              + Add
+            </button>
+          </div>
         </form>
       )}
     
