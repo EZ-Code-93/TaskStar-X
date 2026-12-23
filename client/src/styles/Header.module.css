@@ -32,3 +32,20 @@
   gap: 12px;
   flex-wrap: wrap;
 }
+
+.userCrtScreen {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+
+.fuelCellCrtScreen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px;
+}
+
+.fuelCellCrtScreen img {
+  width: 22px;
+  height: 22px;
+}

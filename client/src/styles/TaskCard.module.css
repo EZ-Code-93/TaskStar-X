@@ -115,3 +115,26 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+.objectiveLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.deleteBtn {
+  padding: 2px 8px;
+  font-size: 0.75rem;
+}
+
+.editForm {
+  display: flex;
+  gap: 8px;
+}
+
+.editFormInputAndButton {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
