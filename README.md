@@ -214,6 +214,8 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 
 ## Upcoming Developments
 
+```diff
+
 - Create and add badges for mini games
 
 - Currently longer task descriptions compress the complete mission button. Fix it so button retains its size.
@@ -234,7 +236,7 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 
 - Add additional mini-games
 
-- Add style modules for MiniGames.jsx and Asteroids.jsx
++ (COMPLETED) Add style modules for MiniGames.jsx and Asteroids.jsx
 
 - Add high score to unlocked mini games on MiniGames.jsx
 
@@ -242,7 +244,7 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 
 - Add a mission feature for code related tasks (Technical) where you can add a link to launch vs code with your project file and a link to the github repository
 
-- Move all inline styling to a dedicated style module
++ (COMPLETED) Move all inline styling to a dedicated style module
 
 - Refactor all files for increased modularity
 
@@ -250,10 +252,12 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 
 - Prepare for deployment (persist user photo with cloud api or use online server for static files / switch from local ollama model to gemini)
 
+```
+
 ## Developers Notes
 
 Overall I am happy with the design and functionality of the application. 
 There are a few things I would like to update in regards to the code base, these include: 
 - Moving all functions into helper files so page files remain clean and focused on rendering
-- Removing all inline styling from pages and handling all styles inside dedicated style modules
+- Removing all inline styling from pages and handling all styles inside dedicated style modules (COMPLETED)
 - Setting up unit test files for front end and back end so future changes can follow TDD practices and help guide against code breakage
