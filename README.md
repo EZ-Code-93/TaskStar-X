@@ -218,7 +218,7 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 
 - Create and add badges for mini games
 
-- Currently longer task descriptions compress the complete mission button. Fix it so button retains its size.
++ (COMPLETED) Currently longer task descriptions compress the complete mission button. Fix it so button retains its size.
 
 - Persist current mission filter selection through page changes
 

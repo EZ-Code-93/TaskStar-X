@@ -38,7 +38,7 @@ export default function TaskCard({
       : mission.is_completed
       ? 100
       : 0;
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = new Date().toLocaleDateString("en-CA");
   const isOverdue = !mission.is_completed && mission.due_date && mission.due_date < todayStr;
   // function for updating mission details after editing and saving changes
   function handleSaveMissionEdit(e) {

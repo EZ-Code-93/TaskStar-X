@@ -32,6 +32,7 @@
 .description {
   font-size: 0.9rem;
   color: #cfd8e3;
+  overflow-wrap: anywhere;
 }
 
 .objectivesList {
@@ -102,6 +103,11 @@
   display: flex;
   gap: 6px;
   align-items: center;
+  flex-shrink: 0;
+}
+
+.headerActions button {
+  white-space: nowrap;
 }
 
 .editForm {
@@ -137,4 +143,19 @@
   display: flex;
   flex-direction: row;
   gap: 8px;
+}
+
+.editFormInputAndButton button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .topRow {
+    flex-direction: column;
+  }
+
+  .headerActions {
+    flex-wrap: wrap;
+  }
 }
