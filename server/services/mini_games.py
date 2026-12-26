@@ -30,8 +30,3 @@ def rank_meets_requirement(user_rank, required_rank):
     if user_rank not in RANK_ORDER or required_rank not in RANK_ORDER:
         return False
     return RANK_ORDER.index(user_rank) >= RANK_ORDER.index(required_rank)
-
-
-def get_current_user():
-    user_id = session.get("user_id")
-    return db.session.get(User, user_id) if user_id else None

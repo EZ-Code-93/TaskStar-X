@@ -228,7 +228,7 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 
 - Persist current mission filter selection through page changes
 
-- Consider adding a completed timestamp when missions are marked complete so if it is a recurring task you can see when it was last done.
++ (COMPLETED) Consider adding a completed timestamp when missions are marked complete so if it is a recurring task you can see when it was last done.
 
 - Consider adding a Rations page where you can store a list of all food you currently have and can ask AI what meals you could make with those ingredients
 
