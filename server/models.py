@@ -82,6 +82,7 @@ class Mission(db.Model):
     due_date = db.Column(db.Date, nullable=True)  # Optional due date for the mission
     is_completed = db.Column(db.Boolean, default=False, nullable=False)
     reward_claimed = db.Column(db.Boolean, default=False, nullable=False)
+    completed_at = db.Column(db.DateTime(timezone=True), nullable=True)  # When the mission was last completed
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)

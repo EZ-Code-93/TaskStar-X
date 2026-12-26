@@ -159,3 +159,16 @@
     flex-wrap: wrap;
   }
 }
+
+.completedAt {
+  width: fit-content;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: #101412;
+  color: #e1ff00;
+  border: 1px solid #4e4a42;
+}
