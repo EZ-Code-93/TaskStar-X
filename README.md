@@ -85,9 +85,11 @@ TaskStar-X/
 │   │   │   ├── ProgressBar.jsx
 │   │   │   ├── RivetPanel.jsx
 │   │   │   ├── SlideOverPage.jsx
+│   │   │   ├── Snake.jsx
 │   │   │   ├── SoundContext.jsx
 │   │   │   └── TaskCard.jsx
 │   │   ├── mini-games/
+│   │   │   ├── snake.js
 │   │   │   └── asteroids.js
 │   │   ├── pages/
 │   │   │   ├── Assistant.jsx
@@ -100,19 +102,23 @@ TaskStar-X/
 │   │   │   └── Task.jsx
 │   │   ├── services/
 │   │   │   ├── assetRegistry.js
+│   │   │   ├── badgeHelpers.js
 │   │   │   └── localApi.js
 │   │   ├── styles/
 │   │   │   ├── Assistant.module.css
+│   │   │   ├── Asteroids.module.css
 │   │   │   ├── BadgeUnlockModal.module.css
 │   │   │   ├── Header.module.css
 │   │   │   ├── Home.module.css
 │   │   │   ├── Journal.module.css
 │   │   │   ├── Login.module.css
+│   │   │   ├── MiniGames.module.css
 │   │   │   ├── NavBar.module.css
 │   │   │   ├── Notes.module.css
 │   │   │   ├── Profile.module.css
 │   │   │   ├── ProgressBar.module.css
 │   │   │   ├── RivetPanel.module.css
+│   │   │   ├── Snake.module.css
 │   │   │   ├── Task.module.css
 │   │   │   └── TaskCard.module.css
 │   │   ├── App.css
