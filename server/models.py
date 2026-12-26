@@ -22,7 +22,7 @@ class User(db.Model):
     planets_visited = db.Column(db.Integer, default=1, nullable=False)
     journal_entries_count = db.Column(db.Integer, default=0, nullable=False)
 
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     # Relationships
     missions = db.relationship("Mission", back_populates="user", cascade="all, delete-orphan")
@@ -66,7 +66,7 @@ class UserMiniGame(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     game_key = db.Column(db.String(50), nullable=False)
-    unlocked_at = db.Column(db.DateTime, default=db.func.now(), nullable=False)
+    unlocked_at = db.Column(db.DateTime(timezone=True), default=db.func.now(), nullable=False)
 
     # Relationships
     user = db.relationship("User", back_populates="mini_games")
@@ -83,7 +83,7 @@ class Mission(db.Model):
     is_completed = db.Column(db.Boolean, default=False, nullable=False)
     reward_claimed = db.Column(db.Boolean, default=False, nullable=False)
     completed_at = db.Column(db.DateTime(timezone=True), nullable=True)  # When the mission was last completed
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
 
@@ -112,8 +112,8 @@ class Note(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(150), nullable=False)
     content = db.Column(db.Text, nullable=False)
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
-    updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     user = db.relationship("User", back_populates="notes")
@@ -126,7 +126,7 @@ class JournalEntry(db.Model):
     title = db.Column(db.String(150), nullable=False)
     content = db.Column(db.Text, nullable=False)
     planet_index = db.Column(db.Integer, nullable=True)  # Optional: records which planet the user was orbiting!
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     user = db.relationship("User", back_populates="journal_entries")
@@ -137,7 +137,7 @@ class UserBadge(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     badge_key = db.Column(db.String(50), nullable=False)  # e.g., "mission_5", "planet_10", "note_5"
-    earned_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    earned_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     user = db.relationship("User", back_populates="badges")
