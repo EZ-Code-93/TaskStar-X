@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { api } from "../services/localApi";
+import { useSavedFilter } from "../services/filterHelpers";
 import RivetPanel from "../components/RivetPanel";
 import TaskCard from "../components/TaskCard";
 import styles from "../styles/Task.module.css";
@@ -9,6 +10,8 @@ import styles from "../styles/Task.module.css";
 export const SYSTEMS = ["General", "Technical", "Rations", "Life Support", "Treasury", "Maintenance"];
 // Available priority levels for missions
 export const PRIORITIES = ["Low", "Normal", "High", "Critical"];
+// Available mission status filters
+export const STATUS_FILTERS = ["ALL", "ACTIVE", "COMPLETED"];
 
 // Task Page Component for managing missions and objectives
 // Supports creating, editing, completing, and deleting missions
@@ -17,8 +20,8 @@ export default function Task({ user, setUser }) {
   const navigate = useNavigate();
   const [missions, setMissions] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState("ALL"); // ALL | ACTIVE | COMPLETED
-  const [systemFilter, setSystemFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useSavedFilter(user.id, "status", STATUS_FILTERS, "ALL");
+  const [systemFilter, setSystemFilter] = useSavedFilter(user.id, "system", ["ALL", ...SYSTEMS], "ALL");
   const [rewardBanner, setRewardBanner] = useState("");
 
   // New Mission Form State
@@ -284,7 +287,7 @@ export default function Task({ user, setUser }) {
               <div>
                 <label className={styles.label}>Directive Status</label>
                 <div className={styles.filterGroup}>
-                  {["ALL", "ACTIVE", "COMPLETED"].map((status) => (
+                  {STATUS_FILTERS.map((status) => (
                     <button
                       key={status}
                       type="button"
