@@ -4,6 +4,14 @@ import { SYSTEMS, PRIORITIES } from "../pages/Task";
 import { useSound } from "./SoundContext";
 import styles from "../styles/TaskCard.module.css";
 
+// Formats a saved timestamp in the user's own timezone and date style
+function formatCompletedAt(timestamp) {
+  return new Date(timestamp).toLocaleString([], {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
 // Task Card Component for displaying mission details and objectives with editing and AI interaction capabilities
 export default function TaskCard({
   mission,
@@ -138,6 +146,11 @@ export default function TaskCard({
               {mission.title}
             </h3>
             {mission.description && <p className={styles.description}>{mission.description}</p>}
+            {mission.completed_at && (
+              <p className={styles.completedAt}>
+                Completed on: {formatCompletedAt(mission.completed_at)}
+              </p>
+            )}
           </div>
 
           <div className={styles.headerActions}>

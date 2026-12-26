@@ -4,6 +4,7 @@ from werkzeug.utils import secure_filename
 from flask import request, session
 from flask_restful import Resource
 from marshmallow import ValidationError
+from datetime import datetime, timezone
 from services.nasa_service import get_daily_apod
 from services.ai_service import generate_ai_response
 from services.prompt_builder import build_mission_analysis_prompt
@@ -178,6 +179,9 @@ class MissionByIdResource(Resource):
 
         if data.get("is_completed") and any(not obj.is_completed for obj in mission.objectives):
             return {"error": "All objectives must be completed before completing this mission."}, 400
+
+        if data.get("is_completed") and not mission.is_completed:
+            mission.completed_at = datetime.now(timezone.utc)
 
         for key, value in data.items():
             setattr(mission, key, value)

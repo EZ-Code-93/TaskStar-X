@@ -21,6 +21,7 @@ class MissionSchema(Schema):
     due_date = fields.Date(allow_none=True)
     is_completed = fields.Bool()
     reward_claimed = fields.Bool(dump_only=True)
+    completed_at = fields.DateTime(dump_only=True)
     created_at = fields.DateTime(dump_only=True)
     user_id = fields.Int(required=True)
     objectives = fields.Nested(ObjectiveSchema, many=True, dump_only=True)
