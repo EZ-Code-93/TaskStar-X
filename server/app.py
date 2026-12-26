@@ -8,7 +8,8 @@ from datetime import datetime, timezone
 from services.nasa_service import get_daily_apod
 from services.ai_service import generate_ai_response
 from services.prompt_builder import build_mission_analysis_prompt
-from services.mini_games import MINI_GAME_CONFIG, rank_meets_requirement, get_current_user
+from services.mini_games import MINI_GAME_CONFIG, rank_meets_requirement
+from services.auth import get_current_user, get_owned_or_404, get_self_or_404
 from config import app, db, api
 from models import User, Mission, Objective, Note, JournalEntry, UserBadge, UserMiniGame
 from schemas import (
@@ -105,7 +106,7 @@ class CheckSession(Resource):
 
 class UserProfile(Resource):
     def patch(self, id):
-        user = db.get_or_404(User, id)
+        user = get_self_or_404(id)
         data = request.get_json()
         if "avatar_url" in data:
             user.avatar_url = data["avatar_url"]
@@ -116,7 +117,7 @@ class UserProfile(Resource):
 
 class AvatarUpload(Resource):
     def post(self, id):
-        user = db.get_or_404(User, id)
+        user = get_self_or_404(id)
         if "avatar_file" not in request.files:
             return {"error": "No image file provided"}, 400
 
@@ -135,8 +136,7 @@ class AvatarUpload(Resource):
 # --- Planetary Travel Resource ---
 class PlanetaryTravel(Resource):
     def post(self):
-        data = request.get_json()
-        user = db.get_or_404(User, data.get("user_id"))
+        user = get_current_user()
 
         if user.current_fuel < 5.0:
             return {"error": "Insufficient fuel cells. 5.0 fuel cells required for jump."}, 400
@@ -154,9 +154,9 @@ class PlanetaryTravel(Resource):
 # --- Missions CRUD ---
 class MissionsResource(Resource):
     def get(self):
-        user_id = request.args.get("user_id", type=int)
-        query = Mission.query.filter_by(user_id=user_id) if user_id else Mission.query
-        return missions_schema.dump(query.all()), 200
+        user = get_current_user()
+        records = Mission.query.filter_by(user_id=user.id).all()
+        return missions_schema.dump(records), 200
 
     def post(self):
         try:
@@ -164,6 +164,7 @@ class MissionsResource(Resource):
         except ValidationError as err:
             return {"errors": err.messages}, 400
 
+        data["user_id"] = get_current_user().id  # Never trust the id sent by the browser
         mission = Mission(**data)
         db.session.add(mission)
         db.session.commit()
@@ -171,7 +172,7 @@ class MissionsResource(Resource):
 
 class MissionByIdResource(Resource):
     def patch(self, id):
-        mission = db.get_or_404(Mission, id)
+        mission = get_owned_or_404(Mission, id)
         try:
             data = mission_schema.load(request.get_json(), partial=True)
         except ValidationError as err:
@@ -183,6 +184,7 @@ class MissionByIdResource(Resource):
         if data.get("is_completed") and not mission.is_completed:
             mission.completed_at = datetime.now(timezone.utc)
 
+        data.pop("user_id", None)  # Ownership can't be changed
         for key, value in data.items():
             setattr(mission, key, value)
 
@@ -202,7 +204,7 @@ class MissionByIdResource(Resource):
         }, 200
 
     def delete(self, id):
-        mission = db.get_or_404(Mission, id)
+        mission = get_owned_or_404(Mission, id)
         db.session.delete(mission)
         db.session.commit()
         return {}, 204
@@ -215,7 +217,7 @@ class ObjectivesResource(Resource):
         except ValidationError as err:
             return {"errors": err.messages}, 400
 
-        mission = db.get_or_404(Mission, data["mission_id"])
+        mission = get_owned_or_404(Mission, data["mission_id"])
         if mission.is_completed:
             return {"error": "Cannot add objectives to a completed mission"}, 400
 
@@ -227,11 +229,13 @@ class ObjectivesResource(Resource):
 class ObjectiveByIdResource(Resource):
     def patch(self, id):
         objective = db.get_or_404(Objective, id)
+        get_owned_or_404(Mission, objective.mission_id)
         try:
             data = objective_schema.load(request.get_json(), partial=True)
         except ValidationError as err:
             return {"errors": err.messages}, 400
 
+        data.pop("mission_id", None)  # Objectives can't be moved to another mission
         for key, value in data.items():
             setattr(objective, key, value)
 
@@ -250,6 +254,7 @@ class ObjectiveByIdResource(Resource):
 
     def delete(self, id):
         objective = db.get_or_404(Objective, id)
+        get_owned_or_404(Mission, objective.mission_id)
         if objective.mission.is_completed:
             return {"error": "Cannot delete objectives from a completed mission."}, 400
         db.session.delete(objective)
@@ -259,9 +264,9 @@ class ObjectiveByIdResource(Resource):
 # --- Notes (Mission Log) CRUD ---
 class NotesResource(Resource):
     def get(self):
-        user_id = request.args.get("user_id", type=int)
-        query = Note.query.filter_by(user_id=user_id) if user_id else Note.query
-        return notes_schema.dump(query.all()), 200
+        user = get_current_user()
+        records = Note.query.filter_by(user_id=user.id).all()
+        return notes_schema.dump(records), 200
 
     def post(self):
         try:
@@ -269,31 +274,32 @@ class NotesResource(Resource):
         except ValidationError as err:
             return {"errors": err.messages}, 400
 
+        user = get_current_user()
+        data["user_id"] = user.id  # Never trust the id sent by the browser
         note = Note(**data)
         db.session.add(note)
-        user = db.session.get(User, note.user_id)
-        if user:
-            user.notes_created += 1
-            check_and_award_badges(user)
+        user.notes_created += 1
+        check_and_award_badges(user)
 
         db.session.commit()
         return note_schema.dump(note), 201
 
 class NoteByIdResource(Resource):
     def patch(self, id):
-        note = db.get_or_404(Note, id)
+        note = get_owned_or_404(Note, id)
         try:
             data = note_schema.load(request.get_json(), partial=True)
         except ValidationError as err:
             return {"errors": err.messages}, 400
 
+        data.pop("user_id", None)  # Ownership can't be changed
         for key, value in data.items():
             setattr(note, key, value)
         db.session.commit()
         return note_schema.dump(note), 200
 
     def delete(self, id):
-        note = db.get_or_404(Note, id)
+        note = get_owned_or_404(Note, id)
         db.session.delete(note)
         db.session.commit()
         return {}, 204
@@ -301,9 +307,9 @@ class NoteByIdResource(Resource):
 # --- Journal Entries CRUD ---
 class JournalResource(Resource):
     def get(self):
-        user_id = request.args.get("user_id", type=int)
-        query = JournalEntry.query.filter_by(user_id=user_id) if user_id else JournalEntry.query
-        return journals_schema.dump(query.all()), 200
+        user = get_current_user()
+        records = JournalEntry.query.filter_by(user_id=user.id).all()
+        return journals_schema.dump(records), 200
 
     def post(self):
         try:
@@ -311,31 +317,32 @@ class JournalResource(Resource):
         except ValidationError as err:
             return {"errors": err.messages}, 400
 
+        user = get_current_user()
+        data["user_id"] = user.id  # Never trust the id sent by the browser
         entry = JournalEntry(**data)
         db.session.add(entry)
-        user = db.session.get(User, entry.user_id)
-        if user:
-            user.journal_entries_count += 1
-            check_and_award_badges(user)
+        user.journal_entries_count += 1
+        check_and_award_badges(user)
 
         db.session.commit()
         return journal_schema.dump(entry), 201
 
 class JournalByIdResource(Resource):
     def patch(self, id):
-        entry = db.get_or_404(JournalEntry, id)
+        entry = get_owned_or_404(JournalEntry, id)
         try:
             data = journal_schema.load(request.get_json(), partial=True)
         except ValidationError as err:
             return {"errors": err.messages}, 400
 
+        data.pop("user_id", None)  # Ownership can't be changed
         for key, value in data.items():
             setattr(entry, key, value)
         db.session.commit()
         return journal_schema.dump(entry), 200
 
     def delete(self, id):
-        entry = db.get_or_404(JournalEntry, id)
+        entry = get_owned_or_404(JournalEntry, id)
         db.session.delete(entry)
         db.session.commit()
         return {}, 204
