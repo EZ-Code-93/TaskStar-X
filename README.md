@@ -227,7 +227,7 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 
 + (COMPLETED) Currently longer task descriptions compress the complete mission button. Fix it so button retains its size.
 
-- Persist current mission filter selection through page changes
++ (COMPLETED) Persist current mission filter selection through page changes
 
 + (COMPLETED) Consider adding a completed timestamp when missions are marked complete so if it is a recurring task you can see when it was last done.
 
