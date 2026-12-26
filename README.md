@@ -136,6 +136,7 @@ TaskStar-X/
 │   ├── migrations/
 │   ├── services/
 │   │   ├── ai_service.py
+│   │   ├── auth.py
 │   │   ├── mini_games.py
 │   │   ├── nasa_service.py
 │   │   └── prompt_builder.py
