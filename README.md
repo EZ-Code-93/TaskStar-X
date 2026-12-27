@@ -235,7 +235,7 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 
 - Consider adding a Recipes page for persisting recipes. Include a print function for printing out one of your recipes.
 
-- Add sound for checking off objectives
++ (COMPLETED) Add sound for checking off objectives
 
 - Award fuel-cells for earning a badge
 
