@@ -35,7 +35,7 @@ export default function TaskCard({
   const [editPriority, setEditPriority] = useState(mission.priority);
   const [editDueDate, setEditDueDate] = useState(mission.due_date || "");
   // Sound playback for mission completion
-  const { playMissionComplete } = useSound();
+  const { playMissionComplete, playObjectiveComplete } = useSound();
  
   const objectives = mission.objectives || [];
   const completedCount = objectives.filter((o) => o.is_completed).length;
@@ -199,7 +199,12 @@ export default function TaskCard({
               <input
                 type="checkbox"
                 checked={obj.is_completed}
-                onChange={() => onToggleObjective(obj)}
+                disabled={mission.is_completed}
+                onChange={() => {
+                  // Only play when checking the box, not when unchecking it
+                  if (!obj.is_completed) playObjectiveComplete();
+                  onToggleObjective(obj);
+                }}
               />
               <span className={obj.is_completed ? styles.completedText : ""}>{obj.title}</span>
             </label>

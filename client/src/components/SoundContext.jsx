@@ -3,6 +3,7 @@ import pageTransitionSound from "../assets/sounds/PageTransitionSound.mp3";
 import buttonClickSound from "../assets/sounds/ButtonClick.mp3";
 import badgeSound from "../assets/sounds/BadgeSound.mp3";
 import missionCompleteSound from "../assets/sounds/MissionComplete.mp3";
+import objectiveCompleteSound from "../assets/sounds/ObjectiveComplete.mp3";
 
 // Sound Context for managing and playing application sounds
 const SoundContext = createContext();
@@ -19,6 +20,7 @@ export function SoundProvider({ children }) {
   const buttonAudioRef = useRef(null);
   const badgeAudioRef = useRef(null);
   const missionCompleteAudioRef = useRef(null);
+  const objectiveCompleteAudioRef = useRef(null);
 
   const toggleSound = () => {
     setSoundEnabled((prev) => {
@@ -92,8 +94,24 @@ export function SoundProvider({ children }) {
     });
   }, [soundEnabled]);
 
+  useEffect(() => {
+    const audio = new Audio(objectiveCompleteSound);
+    audio.preload = "auto";
+    audio.volume = 0.6;
+    objectiveCompleteAudioRef.current = audio;
+  }, []);
+
+  // Play the objective complete sound
+  const playObjectiveComplete = useCallback(() => {
+    if (!soundEnabled || !objectiveCompleteAudioRef.current) return;
+    objectiveCompleteAudioRef.current.currentTime = 0;
+    objectiveCompleteAudioRef.current.play().catch(() => {
+      // Ignore autoplay blocks if triggered before a user gesture
+    });
+  }, [soundEnabled]);
+
   return (
-    <SoundContext.Provider value={{ soundEnabled, toggleSound, playTransition, playClick, playBadgeUnlock, playMissionComplete }}>
+    <SoundContext.Provider value={{ soundEnabled, toggleSound, playTransition, playClick, playBadgeUnlock, playMissionComplete, playObjectiveComplete }}>
       {children}
     </SoundContext.Provider>
   );
