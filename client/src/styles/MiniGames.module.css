@@ -19,10 +19,16 @@
 
 .gameGridItem {
   display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem;
+}
+
+.gameRow {
+  display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 1rem;
 }
 
 .gameTitle h3 {
@@ -32,4 +38,82 @@
 .gameTitle p {
   margin: 0;
   opacity: 0.85;
+}
+
+.scoreRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.scoreRow strong {
+  color: var(--crt-green);
+}
+
+.scoreRow .topScore strong {
+  color: var(--glow-amber);
+  overflow-wrap: anywhere;
+}
+
+.leaderboardBtn {
+  margin-left: auto;
+  padding: 4px 12px;
+  font-size: 0.75rem;
+}
+
+.leaderboard {
+  padding: 0.5rem 0.75rem;
+  background: #101412;
+  border: 1px solid #4e4a42;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.leaderboard p {
+  margin: 0;
+}
+
+.leaderboard table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.leaderboard th,
+.leaderboard td {
+  padding: 6px 8px;
+  text-align: left;
+}
+
+.leaderboard td {
+  overflow-wrap: anywhere;
+}
+
+.leaderboard th {
+  color: var(--glow-amber);
+  font-weight: normal;
+  text-transform: uppercase;
+  border-bottom: 1px solid #4e4a42;
+}
+
+.leaderboard th:last-child,
+.leaderboard td:last-child {
+  text-align: right;
+}
+
+.leaderboard .yourRow td {
+  color: var(--crt-green);
+}
+
+/* Stack the launch button under the details on small screens */
+@media (max-width: 600px) {
+  .gameRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

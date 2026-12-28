@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import RivetPanel from "./RivetPanel";
 import { mountCentipedeGame } from "../mini-games/centipede";
+import { useHighScore } from "../services/highScoreHelpers";
 import styles from "../styles/Centipede.module.css";
 
 // Centipede Mini-Game Component
@@ -11,6 +12,7 @@ export default function Centipede({ onUserUpdate }) {
   const onUserUpdateRef = useRef(onUserUpdate);
   const [hud, setHud] = useState({ score: 0, lives: 3, wave: 1, centipedesLeft: 3, mode: "playing" });
   const [fuelEarned, setFuelEarned] = useState(0);
+  const { trackScore, saveScore } = useHighScore("centipede");
 
   // Keep the latest onUserUpdate available to the running game
   useEffect(() => {
@@ -21,8 +23,14 @@ export default function Centipede({ onUserUpdate }) {
   useEffect(() => {
     if (!canvasRef.current) return undefined;
     const instance = mountCentipedeGame(canvasRef.current, {
-      onHudUpdate: setHud,
-      onRestart: () => setFuelEarned(0),
+      onHudUpdate: (nextHud) => {
+        setHud(nextHud);
+        trackScore(nextHud);
+      },
+      onRestart: () => {
+        saveScore(); // Keep the score from a run that was cut short
+        setFuelEarned(0);
+      },
       onWaveCleared: async (waveCleared) => {
         try {
           const res = await fetch("/api/mini-games/centipede/wave-reward", {
@@ -56,7 +64,7 @@ export default function Centipede({ onUserUpdate }) {
       instance.destroy();
       gameRef.current = null;
     };
-  }, []);
+  }, [trackScore, saveScore]);
 
   return (
     <RivetPanel>

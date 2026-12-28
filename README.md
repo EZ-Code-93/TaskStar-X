@@ -245,7 +245,7 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 
 + (COMPLETED) Add style modules for MiniGames.jsx and Asteroids.jsx
 
-- Add high score to unlocked mini games on MiniGames.jsx
++ (COMPLETED) Add high score to unlocked mini games on MiniGames.jsx
 
 - Add sound and warp modal when user initiates planetary travel
 

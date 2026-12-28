@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from services.nasa_service import get_daily_apod
 from services.ai_service import generate_ai_response
 from services.prompt_builder import build_mission_analysis_prompt
-from services.mini_games import MINI_GAME_CONFIG, rank_meets_requirement
+from services.mini_games import MINI_GAME_CONFIG, rank_meets_requirement, get_leaderboard
 from services.auth import get_current_user, get_owned_or_404, get_self_or_404
 from config import app, db, api
 from models import User, Mission, Objective, Note, JournalEntry, UserBadge, UserMiniGame
@@ -376,6 +376,8 @@ class NasaApodResource(Resource):
             return {"error": str(err)}, 503
 
 # --- Mini-Games Endpoints ---
+MAX_SCORE = 10_000_000  # Rejects impossible scores
+
 class MiniGameListResource(Resource):
     def get(self):
         user = get_current_user()
@@ -383,7 +385,7 @@ class MiniGameListResource(Resource):
             return {"error": "Unauthorized"}, 401
 
         unlocked = {
-            row.game_key
+            row.game_key: row
             for row in UserMiniGame.query.filter_by(user_id=user.id).all()
         }
 
@@ -397,6 +399,8 @@ class MiniGameListResource(Resource):
                 "wave_reward": cfg["wave_reward"],
                 "reward_unit": cfg.get("reward_unit", "Wave"),
                 "unlocked": key in unlocked,
+                "high_score": unlocked[key].high_score if key in unlocked else 0,
+                "leaderboard": get_leaderboard(key, user.id),
             }
             for key, cfg in MINI_GAME_CONFIG.items()
         ]
@@ -476,6 +480,32 @@ class MiniGameWaveRewardResource(Resource):
             "rank_title": user.rank_title,
         }, 200
 
+class MiniGameHighScoreResource(Resource):
+    def post(self, game_key):
+        user = get_current_user()
+        if game_key not in MINI_GAME_CONFIG:
+            return {"error": "Mini-game not found"}, 404
+
+        record = UserMiniGame.query.filter_by(
+            user_id=user.id, game_key=game_key
+        ).first()
+        if not record:
+            return {"error": "Mini-game is locked"}, 403
+
+        body = request.get_json(silent=True) or {}
+        score = body.get("score")
+        # type() is used because Python counts True as an int
+        if type(score) is not int or not 0 < score <= MAX_SCORE:
+            return {"error": "Invalid score"}, 400
+
+        is_new_best = score > record.high_score
+        if is_new_best:
+            record.high_score = score
+            record.high_score_at = datetime.now(timezone.utc)
+            db.session.commit()
+
+        return {"high_score": record.high_score, "is_new_best": is_new_best}, 200
+
 # --- Register Routes (Automatically prefixed with /api) ---
 api.add_resource(Signup, "/signup")
 api.add_resource(Login, "/login")
@@ -497,6 +527,7 @@ api.add_resource(NasaApodResource, "/nasa/apod")
 api.add_resource(MiniGameListResource, "/mini-games")
 api.add_resource(MiniGameUnlockResource, "/mini-games/<string:game_key>/unlock")
 api.add_resource(MiniGameWaveRewardResource, "/mini-games/<string:game_key>/wave-reward")
+api.add_resource(MiniGameHighScoreResource, "/mini-games/<string:game_key>/high-score")
 
 
 if __name__ == "__main__":

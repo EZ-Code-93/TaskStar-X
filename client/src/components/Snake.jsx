@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import RivetPanel from "./RivetPanel";
 import { mountSnakeGame } from "../mini-games/snake";
+import { useHighScore } from "../services/highScoreHelpers";
 import styles from "../styles/Snake.module.css";
 
 export default function Snake({ onUserUpdate }) {
@@ -10,6 +11,7 @@ export default function Snake({ onUserUpdate }) {
   const onUserUpdateRef = useRef(onUserUpdate);
   const [hud, setHud] = useState({ score: 0, stage: 1, length: 3, mode: "playing" });
   const [fuelEarned, setFuelEarned] = useState(0);
+  const { trackScore, saveScore } = useHighScore("snake");
 
   useEffect(() => {
     onUserUpdateRef.current = onUserUpdate;
@@ -18,8 +20,14 @@ export default function Snake({ onUserUpdate }) {
   useEffect(() => {
     if (!canvasRef.current) return undefined;
     const instance = mountSnakeGame(canvasRef.current, {
-      onHudUpdate: setHud,
-      onRestart: () => setFuelEarned(0),
+      onHudUpdate: (nextHud) => {
+        setHud(nextHud);
+        trackScore(nextHud);
+      },
+      onRestart: () => {
+        saveScore(); // Keep the score from a run that was cut short
+        setFuelEarned(0);
+      },
       onWaveCleared: async (stageCleared) => {
         const res = await fetch("/api/mini-games/snake/wave-reward", {
           method: "POST",
@@ -49,7 +57,7 @@ export default function Snake({ onUserUpdate }) {
       instance.destroy();
       gameRef.current = null;
     };
-  }, []);
+  }, [trackScore, saveScore]);
 
   return (
     <RivetPanel>
