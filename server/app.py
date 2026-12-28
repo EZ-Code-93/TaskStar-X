@@ -37,6 +37,9 @@ BADGE_PREFIXES = {
     "journal_entries_count": "journal",
 }
 
+# Fuel cells awarded once for each badge earned
+BADGE_FUEL_REWARD = 5.0
+
 # --- Upload Configuration ---
 # Sets up the folder for storing uploaded avatar images and ensures it exists
 UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), "static", "uploads")
@@ -57,6 +60,8 @@ def check_and_award_badges(user):
             key = f"{prefix}_{threshold}"
             if current_value >= threshold and key not in existing_keys:
                 db.session.add(UserBadge(user_id=user.id, badge_key=key))
+                user.current_fuel += BADGE_FUEL_REWARD
+                user.lifetime_fuel += BADGE_FUEL_REWARD
                 existing_keys.add(key)
 
 # --- Authentication & Profile Resources ---
