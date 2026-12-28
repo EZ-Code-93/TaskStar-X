@@ -30,6 +30,14 @@ MINI_GAME_CONFIG = {
         "wave_reward": 2.0,
         "reward_unit": "Level"
     },
+    "centipede": {
+        "title": "CENTIPEDE",
+        "route": "/mini-games/centipede",
+        "min_rank": "Commander",
+        "unlock_cost": 100.0,
+        "wave_reward": 3.0,
+        "reward_unit": "Wave"
+    },
 }
 
 # --- Mini Games Service ---
