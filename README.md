@@ -49,10 +49,10 @@ Badges: (25)
 (5) journal entries (5,10,15,25,50)
 
 Mini games: (3) (Currently Inluded: 1)
-Asteroids - (Rank "Navigator" + 25 fuel cells to unlock game #1) 1 fuel cell per wave defeated
+Asteroids - (Rank "Navigator" + 25 fuel cells to unlock game #1) 1 fuel cell per wave cleared
 Snake - (Rank "Navigator" + 25 fuel cells to unlock game #2) Reward: 1 fuel cell per 5 pickups
 Brick Breaker - (Rank "Lieutenant" + 50 fuel cells to unlock game #3) Reward: 2 fuel cells per level
-Centipede - (Rank "Commander" + 100 fuel cells to unlock game #4) Reward: Undetermined
+Centipede - (Rank "Commander" + 100 fuel cells to unlock game #4) Reward: 3 fuel cells per wave cleared
 (5) badges for mini game victories (Currently Unavailable)
 
 
@@ -241,7 +241,7 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 
 - Add a button to switch the nasa apod fetched image of the day. Limit switches to 5 (default is once per day automatically)
 
-- Add additional mini-games
++ (COMPLETED) Add additional mini-games
 
 + (COMPLETED) Add style modules for MiniGames.jsx and Asteroids.jsx
 
