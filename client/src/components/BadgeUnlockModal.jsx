@@ -53,6 +53,7 @@ export default function BadgeModal({ badge, remainingCount = 0, onDismiss }) {
               {title}
             </h2>
             <p className={styles.description}>{description}</p>
+            <p className={styles.reward}>+5 Fuel Cells</p>
             <button type="button" className={`steel-btn ${styles.button}`} onClick={onDismiss}>
               {remainingCount > 0 ? `Next Badge (${remainingCount} left)` : "Acknowledge"}
             </button>

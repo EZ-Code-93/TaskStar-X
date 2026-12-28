@@ -42,3 +42,15 @@
   margin: 0 0 1.25rem;
   opacity: 0.9;
 }
+
+.reward {
+  width: fit-content;
+  margin: 0 auto 1rem;
+  padding: 4px 12px;
+  border: 1px solid #4e4a42;
+  border-radius: 3px;
+  background: #101412;
+  color: var(--crt-green);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
