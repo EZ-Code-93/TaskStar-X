@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import RivetPanel from "../components/RivetPanel";
 import { mountAsteroidsGame } from "../mini-games/asteroids";
+import { useHighScore } from "../services/highScoreHelpers";
 import styles from "../styles/Asteroids.module.css";
 
 // Asteroids Mini-Game Component
@@ -11,6 +12,7 @@ export default function Asteroids({ onUserUpdate }) {
   const onUserUpdateRef = useRef(onUserUpdate);
   const [hud, setHud] = useState({ score: 0, lives: 3, wave: 1, mode: "playing" });
   const [fuelEarned, setFuelEarned] = useState(0);
+  const { trackScore, saveScore } = useHighScore("asteroids");
 
   // Initialize the Asteroids game when the component mounts
   useEffect(() => {
@@ -21,8 +23,14 @@ export default function Asteroids({ onUserUpdate }) {
   useEffect(() => {
     if (!canvasRef.current) return undefined;
     const instance = mountAsteroidsGame(canvasRef.current, {
-      onHudUpdate: setHud,
-      onRestart: () => setFuelEarned(0),
+      onHudUpdate: (nextHud) => {
+        setHud(nextHud);
+        trackScore(nextHud);
+      },
+      onRestart: () => {
+        saveScore(); // Keep the score from a run that was cut short
+        setFuelEarned(0);
+      },
       onWaveCleared: async (waveCleared) => {
         const res = await fetch("/api/mini-games/asteroids/wave-reward", {
           method: "POST",
@@ -53,7 +61,7 @@ export default function Asteroids({ onUserUpdate }) {
       instance.destroy();
       gameRef.current = null;
     };
-  }, []);
+  }, [trackScore, saveScore]);
 
   return (
     <RivetPanel>

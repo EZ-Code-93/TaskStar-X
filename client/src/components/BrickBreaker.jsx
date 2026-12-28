@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import RivetPanel from "./RivetPanel";
 import { mountBrickBreakerGame } from "../mini-games/brickBreaker";
+import { useHighScore } from "../services/highScoreHelpers";
 import styles from "../styles/BrickBreaker.module.css";
 
 // Brick Breaker Mini-Game Component
@@ -11,6 +12,7 @@ export default function BrickBreaker({ onUserUpdate }) {
   const onUserUpdateRef = useRef(onUserUpdate);
   const [hud, setHud] = useState({ score: 0, lives: 3, level: 1, mode: "ready" });
   const [fuelEarned, setFuelEarned] = useState(0);
+  const { trackScore, saveScore } = useHighScore("brick-breaker");
 
   // Keep the latest onUserUpdate available to the running game
   useEffect(() => {
@@ -21,8 +23,14 @@ export default function BrickBreaker({ onUserUpdate }) {
   useEffect(() => {
     if (!canvasRef.current) return undefined;
     const instance = mountBrickBreakerGame(canvasRef.current, {
-      onHudUpdate: setHud,
-      onRestart: () => setFuelEarned(0),
+      onHudUpdate: (nextHud) => {
+        setHud(nextHud);
+        trackScore(nextHud);
+      },
+      onRestart: () => {
+        saveScore(); // Keep the score from a run that was cut short
+        setFuelEarned(0);
+      },
       onWaveCleared: async (levelCleared) => {
         try {
           const res = await fetch("/api/mini-games/brick-breaker/wave-reward", {
@@ -56,7 +64,7 @@ export default function BrickBreaker({ onUserUpdate }) {
       instance.destroy();
       gameRef.current = null;
     };
-  }, []);
+  }, [trackScore, saveScore]);
 
   return (
     <RivetPanel>

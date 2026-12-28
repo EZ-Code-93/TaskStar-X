@@ -67,6 +67,8 @@ class UserMiniGame(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     game_key = db.Column(db.String(50), nullable=False)
     unlocked_at = db.Column(db.DateTime(timezone=True), default=db.func.now(), nullable=False)
+    high_score = db.Column(db.Integer, default=0, server_default="0", nullable=False)
+    high_score_at = db.Column(db.DateTime(timezone=True), nullable=True)  # Breaks ties: earliest score ranks first
 
     # Relationships
     user = db.relationship("User", back_populates="mini_games")
