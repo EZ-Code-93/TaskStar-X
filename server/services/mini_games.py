@@ -22,6 +22,14 @@ MINI_GAME_CONFIG = {
         "wave_reward": 1.0,
         "reward_unit": "5 Pickups"
     },
+    "brick-breaker": {
+        "title": "BRICK BREAKER",
+        "route": "/mini-games/brick-breaker",
+        "min_rank": "Lieutenant",
+        "unlock_cost": 50.0,
+        "wave_reward": 2.0,
+        "reward_unit": "Level"
+    },
 }
 
 # --- Mini Games Service ---

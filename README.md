@@ -50,8 +50,8 @@ Badges: (25)
 
 Mini games: (3) (Currently Inluded: 1)
 Asteroids - (Rank "Navigator" + 25 fuel cells to unlock game #1) 1 fuel cell per wave defeated
-Snake - (Rank "Navigator" + 25 fuel cells to unlock game #2) Reward: Undetermined
-Brick Breaker - (Rank "Lieutenant" + 50 fuel cells to unlock game #3) Reward: Undetermined
+Snake - (Rank "Navigator" + 25 fuel cells to unlock game #2) Reward: 1 fuel cell per 5 pickups
+Brick Breaker - (Rank "Lieutenant" + 50 fuel cells to unlock game #3) Reward: 2 fuel cells per level
 Centipede - (Rank "Commander" + 100 fuel cells to unlock game #4) Reward: Undetermined
 (5) badges for mini game victories (Currently Unavailable)
 

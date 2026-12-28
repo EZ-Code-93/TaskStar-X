@@ -18,6 +18,7 @@ import Journal from "./pages/Journal.jsx";
 import MiniGames from "./pages/MiniGames.jsx";
 import Asteroids from "./components/Asteroids.jsx";
 import Snake from "./components/Snake.jsx";
+import BrickBreaker from "./components/BrickBreaker.jsx"; 
 
 // --- Main Application Component ---
 // Handles user session, routing, and badge notifications
@@ -82,6 +83,7 @@ function App() {
                 <Route path="/mini-games" element={<SlideOverPage><MiniGames user={user} onUserUpdate={setUser} /></SlideOverPage>} />
                 <Route path="/mini-games/asteroids" element={<SlideOverPage><Asteroids user={user} onUserUpdate={setUser} /></SlideOverPage>} />
                 <Route path="/mini-games/snake" element={<SlideOverPage><Snake user={user} onUserUpdate={setUser} /></SlideOverPage>} />
+                <Route path="/mini-games/brick-breaker" element={<SlideOverPage><BrickBreaker user={user} onUserUpdate={setUser} /></SlideOverPage>} />
               </Routes>
             </AnimatePresence>
           </main>
