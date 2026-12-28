@@ -156,6 +156,9 @@ export function mountAsteroidsGame(canvas, { onHudUpdate, onWaveCleared, onResta
   }
 
   function handleKeyDown(e) {
+    // Leave browser shortcuts such as Ctrl/Cmd + R alone
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
     const code = e.code;
     if (
       [
@@ -172,7 +175,7 @@ export function mountAsteroidsGame(canvas, { onHudUpdate, onWaveCleared, onResta
     ) {
       e.preventDefault();
     }
-    if (code === "KeyR" && state.mode === "gameover") {
+    if (code === "KeyR" && !e.repeat) {
       restart();
       return;
     }
