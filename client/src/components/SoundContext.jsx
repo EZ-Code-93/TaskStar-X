@@ -4,6 +4,7 @@ import buttonClickSound from "../assets/sounds/ButtonClick.mp3";
 import badgeSound from "../assets/sounds/BadgeSound.mp3";
 import missionCompleteSound from "../assets/sounds/MissionComplete.mp3";
 import objectiveCompleteSound from "../assets/sounds/ObjectiveComplete.mp3";
+import planetaryTravelSound from "../assets/sounds/PlanetaryTravel.mp3";
 
 // Sound Context for managing and playing application sounds
 const SoundContext = createContext();
@@ -21,6 +22,7 @@ export function SoundProvider({ children }) {
   const badgeAudioRef = useRef(null);
   const missionCompleteAudioRef = useRef(null);
   const objectiveCompleteAudioRef = useRef(null);
+  const planetaryTravelAudioRef = useRef(null);
 
   const toggleSound = () => {
     setSoundEnabled((prev) => {
@@ -110,8 +112,29 @@ export function SoundProvider({ children }) {
     });
   }, [soundEnabled]);
 
+  useEffect(() => {
+    const audio = new Audio(planetaryTravelSound);
+    audio.preload = "auto";
+    audio.volume = 0.7;
+    planetaryTravelAudioRef.current = audio;
+  }, []);
+
+  // Play the planetary travel sound
+  const playPlanetaryTravel = useCallback(() => {
+    if (!soundEnabled || !planetaryTravelAudioRef.current) return;
+    planetaryTravelAudioRef.current.currentTime = 0;
+    planetaryTravelAudioRef.current.play().catch(() => {
+      // Ignore autoplay blocks if triggered before a user gesture
+    });
+  }, [soundEnabled]);
+
+  // Stop the planetary travel sound if a jump is cut short
+  const stopPlanetaryTravel = useCallback(() => {
+    planetaryTravelAudioRef.current?.pause();
+  }, []);
+
   return (
-    <SoundContext.Provider value={{ soundEnabled, toggleSound, playTransition, playClick, playBadgeUnlock, playMissionComplete, playObjectiveComplete }}>
+    <SoundContext.Provider value={{ soundEnabled, toggleSound, playTransition, playClick, playBadgeUnlock, playMissionComplete, playObjectiveComplete, playPlanetaryTravel, stopPlanetaryTravel }}>
       {children}
     </SoundContext.Provider>
   );
