@@ -32,6 +32,8 @@ Assistant = Onboard Computer
 Notes = Mission Log
 Journal
 Profile
+Recipes
+Rations
 
 Rewards:
 
@@ -42,11 +44,18 @@ Titles: (5)
 (100) fuel cells = Lieutenant
 (150) fuel cells = Commander
 
-Badges: (25)
+Badges: (40)
 (10) mission badges (5,10,25,50,75,100,150,200,250,300)
 (5) notes badges (5,10,15,25,50)
 (5) planetary travel (5,10,15,25,50)
 (5) journal entries (5,10,15,25,50)
+(1) asteroids (unlocked)
+(1) snake (unlocked)
+(1) brick breaker (unlocked)
+(1) centipede (unlocked)
+(1) all mini games (unlocked)
+(5) recipes (5,10,15,25,50)
+(5) rank
 
 Mini games: (3) (Currently Inluded: 1)
 Asteroids - (Rank "Navigator" + 25 fuel cells to unlock game #1) 1 fuel cell per wave cleared
