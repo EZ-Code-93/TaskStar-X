@@ -225,6 +225,8 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 
 - Create and add badges for mini games
 
+- Consider adding mini games music that loops during gameplay
+
 + (COMPLETED) Currently longer task descriptions compress the complete mission button. Fix it so button retains its size.
 
 + (COMPLETED) Persist current mission filter selection through page changes
@@ -237,7 +239,7 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 
 + (COMPLETED) Add sound for checking off objectives
 
-- Award fuel-cells for earning a badge
++ (COMPLETED) Award fuel-cells for earning a badge
 
 - Add a button to switch the nasa apod fetched image of the day. Limit switches to 5 (default is once per day automatically)
 
@@ -247,7 +249,7 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 
 + (COMPLETED) Add high score to unlocked mini games on MiniGames.jsx
 
-- Add sound and warp modal when user initiates planetary travel
++ (COMPLETED) Add sound and warp modal when user initiates planetary travel
 
 - Add a mission feature for code related tasks (Technical) where you can add a link to launch vs code with your project file and a link to the github repository
 

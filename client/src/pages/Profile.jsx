@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { api } from "../services/localApi";
 import { getPlanetByIndex, BADGE_CATALOG } from "../services/assetRegistry";
 import fuelCellImg from "../assets/fuel_cell.png";
 import RivetPanel from "../components/RivetPanel";
+import PlanetaryTravelModal from "../components/PlanetaryTravelModal";
+import { useSound } from "../components/SoundContext";
 import styles from "../styles/Profile.module.css";
 
 // Icon presets for explorer avatars
@@ -27,6 +29,10 @@ export default function Profile({ user, setUser }) {
   const [customUrl, setCustomUrl] = useState("");
   const [travelStatus, setTravelStatus] = useState("");
   const [isJumping, setIsJumping] = useState(false);
+  const [jumpReady, setJumpReady] = useState(false); // True once the server confirms the jump
+  const arrivedUserRef = useRef(null);
+  const isMountedRef = useRef(true);
+  const { playPlanetaryTravel, stopPlanetaryTravel } = useSound();
   const [showLargePlanet, setShowLargePlanet] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   // Current planet information based on the user's location
@@ -76,22 +82,49 @@ export default function Profile({ user, setUser }) {
   }
 
   // Function for handling planetary travel
-  // Checks fuel and jump status, performs the travel, and updates the user's location and fuel
+  // Starts the jump animation and sound right away while the server processes the travel
   async function handlePlanetaryTravel() {
     if (user.current_fuel < 5.0 || isJumping) return;
     setIsJumping(true);
+    setJumpReady(false);
     setTravelStatus("");
+    playPlanetaryTravel();
     try {
       const updatedUser = await api.planetaryTravel(user.id);
-      const nextPlanet = getPlanetByIndex(updatedUser.current_planet_index);
-      setUser(updatedUser);
-      setTravelStatus(`HYPERDRIVE JUMP COMPLETE — ARRIVED AT ${nextPlanet.name.toUpperCase()}`);
+      if (!isMountedRef.current) {
+        setUser(updatedUser);
+        return;
+      }
+      // Hold the result until arrival so the new planet and any badge stay hidden during the jump
+      arrivedUserRef.current = updatedUser;
+      new Image().src = getPlanetByIndex(updatedUser.current_planet_index).image; // Preload the planet
+      setJumpReady(true);
     } catch (err) {
+      stopPlanetaryTravel();
       setTravelStatus(err.message);
-    } finally {
       setIsJumping(false);
     }
   }
+
+  // Runs while the screen is white: updates the location and opens the enlarged planet view
+  function handleArrive() {
+    const updatedUser = arrivedUserRef.current;
+    arrivedUserRef.current = null;
+    const nextPlanet = getPlanetByIndex(updatedUser.current_planet_index);
+    setUser(updatedUser);
+    setTravelStatus(`HYPERDRIVE JUMP COMPLETE — ARRIVED AT ${nextPlanet.name.toUpperCase()}`);
+    setShowLargePlanet(true);
+  }
+
+  // If the page is closed mid-jump, stop the sound and still save the new location and fuel
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      stopPlanetaryTravel();
+      if (arrivedUserRef.current) setUser(arrivedUserRef.current);
+    };
+  }, [setUser, stopPlanetaryTravel]);
 
   // Function for rendering the explorer's avatar
   // Displays either a preset icon or a custom uploaded image
@@ -277,6 +310,15 @@ export default function Profile({ user, setUser }) {
           </RivetPanel>
         </div>
       </div>
+
+      {/* Fullscreen Lightspeed Jump */}
+      {isJumping && (
+        <PlanetaryTravelModal
+          ready={jumpReady}
+          onArrive={handleArrive}
+          onComplete={() => setIsJumping(false)}
+        />
+      )}
 
       {/* Fullscreen Planet Modal */}
       {showLargePlanet && (

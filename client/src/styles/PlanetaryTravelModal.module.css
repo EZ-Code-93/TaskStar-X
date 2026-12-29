@@ -1,0 +1,42 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000; /* Above the badge popup and the enlarged planet view */
+  overflow: hidden;
+  background: #02040a;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8vh;
+  margin: 0;
+  text-align: center;
+  color: var(--crt-green);
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  text-shadow: 0 0 6px #02040a, 0 0 14px #02040a;
+}
+
+.flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+}
+
+/* Softer arrival for people who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .flash {
+    background: #02040a;
+  }
+}
