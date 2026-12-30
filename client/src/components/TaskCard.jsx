@@ -2,6 +2,7 @@ import { useState } from "react";
 import ProgressBar from "./ProgressBar";
 import { SYSTEMS, PRIORITIES } from "../pages/Task";
 import { useSound } from "./SoundContext";
+import { cleanGithubLink, cleanIdeLink, isWebLink } from "../services/missionLinks";
 import styles from "../styles/TaskCard.module.css";
 
 // Formats a saved timestamp in the user's own timezone and date style
@@ -34,6 +35,9 @@ export default function TaskCard({
   const [editSystem, setEditSystem] = useState(mission.system_category);
   const [editPriority, setEditPriority] = useState(mission.priority);
   const [editDueDate, setEditDueDate] = useState(mission.due_date || "");
+  const [editGithub, setEditGithub] = useState(mission.github_url || "");
+  const [editIde, setEditIde] = useState(mission.ide_url || "");
+  const [editError, setEditError] = useState("");
   // Sound playback for mission completion
   const { playMissionComplete, playObjectiveComplete } = useSound();
  
@@ -52,13 +56,26 @@ export default function TaskCard({
   function handleSaveMissionEdit(e) {
     e.preventDefault();
     if (!editTitle.trim()) return;
+
+    // Links are only kept on Technical missions
+    const isTechnical = editSystem === "Technical";
+    const github = cleanGithubLink(isTechnical ? editGithub : "");
+    const ide = cleanIdeLink(isTechnical ? editIde : "");
+    const linkError = github.error || ide.error;
+    setEditError(linkError);
+    if (linkError) return;
+
     onEditMission(mission.id, {
       title: editTitle.trim(),
       description: editDesc.trim(),
       system_category: editSystem,
       priority: editPriority,
       due_date: editDueDate || null,
+      github_url: github.value,
+      ide_url: ide.value,
     });
+    setEditGithub(github.value || "");
+    setEditIde(ide.value || "");
     setIsEditingMission(false);
   }
   // function for adding a new objective to the mission
@@ -92,6 +109,31 @@ export default function TaskCard({
             value={editDesc}
             onChange={(e) => setEditDesc(e.target.value)}
           />
+          {editSystem === "Technical" && (
+            <>
+              <input
+                className="steel-input"
+                placeholder="GitHub link: https://github.com/user/repo"
+                aria-label="GitHub link"
+                maxLength={500}
+                value={editGithub}
+                onChange={(e) => setEditGithub(e.target.value)}
+              />
+              <input
+                className="steel-input"
+                placeholder="IDE link: folder path or vscode://file/..."
+                aria-label="IDE link"
+                maxLength={500}
+                value={editIde}
+                onChange={(e) => setEditIde(e.target.value)}
+              />
+            </>
+          )}
+          {editError && (
+            <p className={styles.editError} role="alert">
+              {editError}
+            </p>
+          )}
           <div className={styles.editRow}>
             <select
               className="steel-input"
@@ -146,6 +188,33 @@ export default function TaskCard({
               {mission.title}
             </h3>
             {mission.description && <p className={styles.description}>{mission.description}</p>}
+            {mission.system_category === "Technical" && (mission.github_url || mission.ide_url) && (
+              <div className={styles.linkRow}>
+                {mission.github_url && (
+                  <a
+                    className={styles.missionLink}
+                    href={mission.github_url}
+                    title={mission.github_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub Repo ↗
+                  </a>
+                )}
+                {mission.ide_url && (
+                  <a
+                    className={styles.missionLink}
+                    href={mission.ide_url}
+                    title={mission.ide_url}
+                    // Editor links open an app, so a new tab would be left blank
+                    target={isWebLink(mission.ide_url) ? "_blank" : undefined}
+                    rel="noopener noreferrer"
+                  >
+                    Open in IDE ↗
+                  </a>
+                )}
+              </div>
+            )}
             {mission.completed_at && (
               <p className={styles.completedAt}>
                 Completed on: {formatCompletedAt(mission.completed_at)}

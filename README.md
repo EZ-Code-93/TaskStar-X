@@ -260,7 +260,7 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 
 + (COMPLETED) Add sound and warp modal when user initiates planetary travel
 
-- Add a mission feature for code related tasks (Technical) where you can add a link to launch vs code with your project file and a link to the github repository
++ (COMPLETED) Add a mission feature for code related tasks (Technical) where you can add a link to launch vs code with your project file and a link to the github repository
 
 + (COMPLETED) Move all inline styling to a dedicated style module
 

@@ -172,3 +172,35 @@
   color: #b3ff00;
   border: 1px solid #4e4a42;
 }
+
+.linkRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.missionLink {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: #101412;
+  color: #7fd4ff;
+  border: 1px solid #3f6f8a;
+}
+
+.missionLink:hover,
+.missionLink:focus-visible {
+  color: #ffffff;
+  border-color: #7fd4ff;
+}
+
+.editError {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: #ff8080;
+}

@@ -1,4 +1,31 @@
-from marshmallow import Schema, fields
+from urllib.parse import urlparse
+from marshmallow import Schema, ValidationError, fields, validate
+
+# --- Mission Link Checks ---
+# Only known link types are saved, so a mission can never hold a harmful one such as "javascript:"
+# Keep in sync with IDE_LINK_SCHEMES in client/src/services/missionLinks.js
+IDE_LINK_SCHEMES = {
+    "https", "http",
+    "vscode", "vscode-insiders", "vscodium", "cursor", "windsurf", "zed",
+    "jetbrains", "idea", "pycharm", "webstorm", "phpstorm", "goland", "rider", "clion",
+}
+
+def parse_link(value):
+    try:
+        link = urlparse(value)
+        return link.scheme, link.hostname or ""
+    except ValueError:
+        raise ValidationError("Not a valid link.")
+
+def validate_github_url(value):
+    scheme, host = parse_link(value)
+    if scheme != "https" or not (host == "github.com" or host.endswith(".github.com")):
+        raise ValidationError("Must be a https://github.com link.")
+
+def validate_ide_url(value):
+    scheme, host = parse_link(value)
+    if scheme not in IDE_LINK_SCHEMES or not host:
+        raise ValidationError("Must be an editor link, such as vscode://file/...")
 
 class UserBadgeSchema(Schema):
     id = fields.Int(dump_only=True)
@@ -19,6 +46,8 @@ class MissionSchema(Schema):
     system_category = fields.Str()
     priority = fields.Str()
     due_date = fields.Date(allow_none=True)
+    github_url = fields.Str(allow_none=True, validate=[validate.Length(max=500), validate_github_url])
+    ide_url = fields.Str(allow_none=True, validate=[validate.Length(max=500), validate_ide_url])
     is_completed = fields.Bool()
     reward_claimed = fields.Bool(dump_only=True)
     completed_at = fields.DateTime(dump_only=True)
