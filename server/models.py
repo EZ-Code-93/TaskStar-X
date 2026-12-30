@@ -82,6 +82,8 @@ class Mission(db.Model):
     system_category = db.Column(db.String(50), default="General")  # e.g., Propulsion, Comms, Navigation
     priority = db.Column(db.String(20), default="Normal")
     due_date = db.Column(db.Date, nullable=True)  # Optional due date for the mission
+    github_url = db.Column(db.String(500), nullable=True)  # Technical missions only
+    ide_url = db.Column(db.String(500), nullable=True)  # Technical missions only
     is_completed = db.Column(db.Boolean, default=False, nullable=False)
     reward_claimed = db.Column(db.Boolean, default=False, nullable=False)
     completed_at = db.Column(db.DateTime(timezone=True), nullable=True)  # When the mission was last completed

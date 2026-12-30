@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { api } from "../services/localApi";
 import { useSavedFilter } from "../services/filterHelpers";
+import { cleanGithubLink, cleanIdeLink } from "../services/missionLinks";
 import RivetPanel from "../components/RivetPanel";
 import TaskCard from "../components/TaskCard";
 import styles from "../styles/Task.module.css";
@@ -30,6 +31,10 @@ export default function Task({ user, setUser }) {
   const [systemCategory, setSystemCategory] = useState("General");
   const [priority, setPriority] = useState("Normal");
   const [dueDate, setDueDate] = useState(""); 
+  // Only used by Technical missions
+  const [githubUrl, setGithubUrl] = useState("");
+  const [ideUrl, setIdeUrl] = useState("");
+  const [formError, setFormError] = useState("");
 
   useEffect(() => {
     if (!user?.id) return;
@@ -53,6 +58,14 @@ export default function Task({ user, setUser }) {
   async function handleCreateMission(e) {
     e.preventDefault();
     if (!title.trim()) return;
+
+    const isTechnical = systemCategory === "Technical";
+    const github = cleanGithubLink(isTechnical ? githubUrl : "");
+    const ide = cleanIdeLink(isTechnical ? ideUrl : "");
+    const linkError = github.error || ide.error;
+    setFormError(linkError);
+    if (linkError) return;
+
     try {
       const created = await api.createMission({
         title: title.trim(),
@@ -60,6 +73,8 @@ export default function Task({ user, setUser }) {
         system_category: systemCategory,
         priority,
         due_date: dueDate || null,
+        github_url: github.value,
+        ide_url: ide.value,
         user_id: user.id,
       });
       setMissions((prev) => [created, ...prev]);
@@ -68,8 +83,11 @@ export default function Task({ user, setUser }) {
       setSystemCategory("General");
       setPriority("Normal");
       setDueDate("");
+      setGithubUrl("");
+      setIdeUrl("");
     } catch (err) {
       console.error("Create mission failed:", err);
+      setFormError("Mission could not be logged. Check your entries and try again.");
     }
   }
 
@@ -251,6 +269,34 @@ export default function Task({ user, setUser }) {
                 </select>
               </div>
 
+              {systemCategory === "Technical" && (
+                <>
+                  <div>
+                    <label className={styles.label} htmlFor="mission-github">GitHub Link (Optional)</label>
+                    <input
+                      id="mission-github"
+                      className="steel-input"
+                      placeholder="https://github.com/user/repo"
+                      maxLength={500}
+                      value={githubUrl}
+                      onChange={(e) => setGithubUrl(e.target.value)}
+                    />
+                  </div>
+
+                  <div>
+                    <label className={styles.label} htmlFor="mission-ide">IDE Link (Optional)</label>
+                    <input
+                      id="mission-ide"
+                      className="steel-input"
+                      placeholder="Folder path or vscode://file/..."
+                      maxLength={500}
+                      value={ideUrl}
+                      onChange={(e) => setIdeUrl(e.target.value)}
+                    />
+                  </div>
+                </>
+              )}
+
               <div>
                 <label className={styles.label}>Priority Level</label>
                 <select
@@ -275,6 +321,12 @@ export default function Task({ user, setUser }) {
                   onChange={(e) => setDueDate(e.target.value)}
                 />
               </div>
+
+              {formError && (
+                <p className={styles.formError} role="alert">
+                  {formError}
+                </p>
+              )}
 
               <button type="submit" className="steel-btn btn-orange">
                 Log Mission

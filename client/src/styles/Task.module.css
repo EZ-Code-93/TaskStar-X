@@ -89,3 +89,14 @@
   padding: 2px 8px;
   font-size: 0.75rem;
 }
+
+.formError {
+  margin: 0;
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: #ff8080;
+  background: #101412;
+  border: 1px solid #a82828;
+  border-radius: 4px;
+}
