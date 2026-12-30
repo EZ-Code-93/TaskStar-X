@@ -16,7 +16,7 @@ export function getPlanetByIndex(index) {
   return PLANETS.find((p) => p.index === index) || PLANETS[0];
 }
 
-// --- 2. Badges (25 Milestone Achievements) ---
+// --- 2. Badges (40 Achievements) ---
 const badgeModules = import.meta.glob("../assets/badges/*.png", { eager: true });
 
 const FILE_PREFIX_TO_DB_KEY = {
@@ -24,6 +24,7 @@ const FILE_PREFIX_TO_DB_KEY = {
   notes: "note",
   planetary_travel: "planet",
   journal_entries: "journal",
+  recipes: "recipe",
 };
 
 const CATEGORY_LABELS = {
@@ -31,6 +32,23 @@ const CATEGORY_LABELS = {
   note: "Mission Logs Filed",
   planet: "Sectors Visited",
   journal: "Journal Entries",
+  recipe: "Recipes Stored",
+  rank: "Ranks",
+  game: "Mini-Games",
+};
+
+// Rank and game badges are numbered in order instead of counting up to a milestone
+const NAMED_BADGES = {
+  rank_1: "Cadet Rank Achieved",
+  rank_2: "Pilot Rank Achieved",
+  rank_3: "Navigator Rank Achieved",
+  rank_4: "Lieutenant Rank Achieved",
+  rank_5: "Commander Rank Achieved",
+  game_1: "Asteroids Unlocked",
+  game_2: "Snake Unlocked",
+  game_3: "Brick Breaker Unlocked",
+  game_4: "Centipede Unlocked",
+  game_5: "All Mini-Games Unlocked",
 };
 
 // --- Badge Catalog ---
@@ -51,7 +69,7 @@ export const BADGE_CATALOG = Object.entries(badgeModules)
       key, // Matches UserBadge.badge_key in PostgreSQL (e.g., "mission_5")
       category: CATEGORY_LABELS[dbPrefix] || rawCategory,
       threshold,
-      label: `${threshold} ${CATEGORY_LABELS[dbPrefix] || rawCategory}`,
+      label: NAMED_BADGES[key] || `${threshold} ${CATEGORY_LABELS[dbPrefix] || rawCategory}`,
       image: mod.default,
     };
   });

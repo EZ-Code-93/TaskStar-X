@@ -32,6 +32,8 @@ function App() {
   const isInitialMount = useRef(true);
 
   const { badgeQueue, handleDismissBadge } = useBadgeQueue(user);
+  // Badges earned mid-game wait until the player leaves the game, so the popup never covers it
+  const isPlaying = location.pathname.startsWith("/mini-games/");
 
   useEffect(() => {
     api
@@ -92,7 +94,7 @@ function App() {
         </>
       )}
       <BadgeModal
-        badge={badgeQueue[0] || null}
+        badge={isPlaying ? null : badgeQueue[0] || null}
         remainingCount={Math.max(0, badgeQueue.length - 1)}
         onDismiss={handleDismissBadge}
       />
