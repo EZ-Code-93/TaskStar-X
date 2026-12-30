@@ -46,6 +46,7 @@ export default function Snake({ onUserUpdate }) {
                   current_fuel: data.current_fuel,
                   lifetime_fuel: data.lifetime_fuel,
                   rank_title: data.rank_title ?? prev.rank_title,
+                  badges: data.badges ?? prev.badges,
                 }
               : prev
           );

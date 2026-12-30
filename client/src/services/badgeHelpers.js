@@ -51,16 +51,19 @@ export function useBadgeQueue(user) {
     // Collect the current badge keys for easy comparison
     const currentKeys = user.badges.map(getBadgeKey).filter(Boolean);
 
-    // First load for this user: set a baseline without showing popups
+    // First load for this user: compare against the badges this browser has already shown
     if (trackedUserIdRef.current !== user.id) {
       trackedUserIdRef.current = user.id;
       const saved = loadSeenBadgeKeys(user.id);
-      const baseline = saved
-        ? new Set([...saved, ...currentKeys])
-        : new Set(currentKeys);
-      prevBadgeKeysRef.current = baseline;
-      saveSeenBadgeKeys(user.id, baseline);
-      return;
+      const isNewExplorer = currentKeys.length === 1 && currentKeys[0] === "rank_1";
+
+      // On a new browser, skip the popups for badges earned in the past
+      if (!saved && !isNewExplorer) {
+        prevBadgeKeysRef.current = new Set(currentKeys);
+        saveSeenBadgeKeys(user.id, prevBadgeKeysRef.current);
+        return;
+      }
+      prevBadgeKeysRef.current = saved || new Set();
     }
 
     // Determine which badges have been newly earned since the last check

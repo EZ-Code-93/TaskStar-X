@@ -9,9 +9,10 @@ from services.nasa_service import get_daily_apod
 from services.ai_service import generate_ai_response
 from services.prompt_builder import build_mission_analysis_prompt
 from services.mini_games import MINI_GAME_CONFIG, rank_meets_requirement, get_leaderboard
+from services.badges import check_and_award_badges
 from services.auth import get_current_user, get_owned_or_404, get_self_or_404
 from config import app, db, api
-from models import User, Mission, Objective, Note, JournalEntry, UserBadge, UserMiniGame
+from models import User, Mission, Objective, Note, JournalEntry, UserMiniGame
 from schemas import (
     user_schema,
     mission_schema, missions_schema,
@@ -20,25 +21,6 @@ from schemas import (
     journal_schema, journals_schema,
     mini_game_schema, mini_games_schema,
 )
-
-# --- Milestone Badge Helper ---
-BADGE_MILESTONES = {
-    "missions_completed": [5, 10, 25, 50, 75, 100, 150, 200, 250, 300],
-    "notes_created": [5, 10, 15, 25, 50],
-    "planets_visited": [5, 10, 15, 25, 50],
-    "journal_entries_count": [5, 10, 15, 25, 50],
-}
-# --- Badge Management ---
-# Provides functions for checking and awarding milestone badges to users based on their stats
-BADGE_PREFIXES = {
-    "missions_completed": "mission",
-    "notes_created": "note",
-    "planets_visited": "planet",
-    "journal_entries_count": "journal",
-}
-
-# Fuel cells awarded once for each badge earned
-BADGE_FUEL_REWARD = 5.0
 
 # --- Upload Configuration ---
 # Sets up the folder for storing uploaded avatar images and ensures it exists
@@ -50,19 +32,6 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 @app.route("/")
 def index():
     return {"status": "Ship systems online"}, 200
-
-def check_and_award_badges(user):
-    existing_keys = {b.badge_key for b in user.badges}
-    for stat_field, thresholds in BADGE_MILESTONES.items():
-        current_value = getattr(user, stat_field, 0)
-        prefix = BADGE_PREFIXES[stat_field]
-        for threshold in thresholds:
-            key = f"{prefix}_{threshold}"
-            if current_value >= threshold and key not in existing_keys:
-                db.session.add(UserBadge(user_id=user.id, badge_key=key))
-                user.current_fuel += BADGE_FUEL_REWARD
-                user.lifetime_fuel += BADGE_FUEL_REWARD
-                existing_keys.add(key)
 
 # --- Authentication & Profile Resources ---
 class Signup(Resource):
@@ -79,6 +48,8 @@ class Signup(Resource):
         )
         user.password_hash = data["password"]
         db.session.add(user)
+        db.session.flush()  # Gives the user an id and default stats before awarding badges
+        check_and_award_badges(user)  # Every new explorer starts with the Cadet badge
         db.session.commit()
 
         session["user_id"] = user.id
@@ -90,6 +61,10 @@ class Login(Resource):
         user = User.query.filter_by(username=data.get("username")).first()
         if not user or not user.authenticate(data.get("password", "")):
             return {"error": "Invalid credentials"}, 401
+
+        # Catch up on any badges the user qualifies for but doesn't have yet
+        check_and_award_badges(user)
+        db.session.commit()
 
         session["user_id"] = user.id
         return user_schema.dump(user), 200
@@ -250,6 +225,7 @@ class ObjectiveByIdResource(Resource):
             user = objective.mission.user
             user.current_fuel += 0.5
             user.lifetime_fuel += 0.5
+            check_and_award_badges(user)
 
         db.session.commit()
         return {
@@ -441,6 +417,7 @@ class MiniGameUnlockResource(Resource):
 
         user.current_fuel = float(user.current_fuel) - cfg["unlock_cost"]
         db.session.add(UserMiniGame(user_id=user.id, game_key=game_key))
+        check_and_award_badges(user)
         db.session.commit()
 
         return {
@@ -448,6 +425,7 @@ class MiniGameUnlockResource(Resource):
             "current_fuel": float(user.current_fuel),
             "lifetime_fuel": float(user.lifetime_fuel),
             "rank_title": user.rank_title,
+            "badges": user_schema.dump(user)["badges"],
         }, 200
 
 
@@ -475,6 +453,7 @@ class MiniGameWaveRewardResource(Resource):
         reward = float(cfg["wave_reward"])
         user.current_fuel = float(user.current_fuel) + reward
         user.lifetime_fuel = float(user.lifetime_fuel) + reward
+        check_and_award_badges(user)
         db.session.commit()
 
         return {
@@ -483,6 +462,7 @@ class MiniGameWaveRewardResource(Resource):
             "current_fuel": float(user.current_fuel),
             "lifetime_fuel": float(user.lifetime_fuel),
             "rank_title": user.rank_title,
+            "badges": user_schema.dump(user)["badges"],
         }, 200
 
 class MiniGameHighScoreResource(Resource):

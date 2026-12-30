@@ -167,6 +167,8 @@ def seed_database():
         badges = [
             UserBadge(user_id=explorer.id, badge_key="mission_5"),
             UserBadge(user_id=explorer.id, badge_key="note_5"),
+            UserBadge(user_id=explorer.id, badge_key="rank_1"),
+            UserBadge(user_id=explorer.id, badge_key="rank_2"),
         ]
         db.session.add_all(badges)
 

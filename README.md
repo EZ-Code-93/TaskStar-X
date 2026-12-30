@@ -232,7 +232,7 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 
 ```diff
 
-- Create and add badges for mini games
++ (COMPLETED) Create and add badges for mini games
 
 - Consider adding mini games music that loops during gameplay
 

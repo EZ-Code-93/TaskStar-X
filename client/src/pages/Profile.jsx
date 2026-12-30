@@ -248,7 +248,7 @@ export default function Profile({ user, setUser }) {
           </RivetPanel>
         </div>
 
-        {/* Right Column: Planetary Travel & 25-Badge Trophy Bay */}
+        {/* Right Column: Planetary Travel & 40-Badge Trophy Bay */}
         <div className={styles.column}>
           <RivetPanel
             title={`Planetary Navigation • Sector ${String(currentPlanet.index).padStart(2, "0")}: ${currentPlanet.name}`}
@@ -299,7 +299,7 @@ export default function Profile({ user, setUser }) {
                     className={`recessed-box ${styles.badgeCard} ${
                       !isEarned ? styles.badgeLocked : ""
                     }`}
-                    title={isEarned ? `Unlocked: ${badge.label}` : `Locked — Reach ${badge.label}`}
+                    title={isEarned ? `Unlocked: ${badge.label}` : `Locked — ${badge.label}`}
                   >
                     <img src={badge.image} alt={badge.label} className={styles.badgeImg} />
                     <span className={styles.badgeName}>{badge.label}</span>
