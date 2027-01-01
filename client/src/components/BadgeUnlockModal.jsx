@@ -11,6 +11,7 @@ export default function BadgeModal({ badge, remainingCount = 0, onDismiss }) {
     if (!badge) return;
     const handleKeyDown = (e) => {
       if (e.key === "Escape" || e.key === "Enter") {
+        e.preventDefault(); // Stops Enter from also pressing the button behind the popup
         onDismiss();
       }
     };

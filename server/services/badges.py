@@ -13,7 +13,6 @@ BADGE_MILESTONES = {
     "notes_created": ("note", [5, 10, 15, 25, 50]),
     "planets_visited": ("planet", [5, 10, 15, 25, 50]),
     "journal_entries_count": ("journal", [5, 10, 15, 25, 50]),
-    # Starts working once the Recipes feature adds a `recipes_stored` column to User
     "recipes_stored": ("recipe", [5, 10, 15, 25, 50]),
 }
 

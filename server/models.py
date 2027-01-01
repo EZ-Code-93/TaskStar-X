@@ -21,6 +21,7 @@ class User(db.Model):
     notes_created = db.Column(db.Integer, default=0, nullable=False)
     planets_visited = db.Column(db.Integer, default=1, nullable=False)
     journal_entries_count = db.Column(db.Integer, default=0, nullable=False)
+    recipes_stored = db.Column(db.Integer, default=0, server_default="0", nullable=False)
 
     created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
@@ -28,6 +29,7 @@ class User(db.Model):
     missions = db.relationship("Mission", back_populates="user", cascade="all, delete-orphan")
     notes = db.relationship("Note", back_populates="user", cascade="all, delete-orphan")
     journal_entries = db.relationship("JournalEntry", back_populates="user", cascade="all, delete-orphan")
+    recipes = db.relationship("Recipe", back_populates="user", cascade="all, delete-orphan")
     badges = db.relationship("UserBadge", back_populates="user", cascade="all, delete-orphan")
     mini_games = db.relationship("UserMiniGame", back_populates="user", cascade="all, delete-orphan")
 
@@ -134,6 +136,20 @@ class JournalEntry(db.Model):
 
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     user = db.relationship("User", back_populates="journal_entries")
+
+
+class Recipe(db.Model):
+    __tablename__ = "recipes"
+
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(150), nullable=False)
+    servings = db.Column(db.String(50), nullable=True)  # Text, so "4" and "24 cookies" both work
+    ingredients = db.Column(db.Text, nullable=False)  # One ingredient per line
+    directions = db.Column(db.Text, nullable=False)  # One step per line
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    user = db.relationship("User", back_populates="recipes")
 
 
 class UserBadge(db.Model):

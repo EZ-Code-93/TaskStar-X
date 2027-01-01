@@ -71,6 +71,13 @@ export const api = {
     request(`/api/journal/${id}`, { method: "PATCH", body: JSON.stringify(updates) }),
   deleteJournal: (id) => request(`/api/journal/${id}`, { method: "DELETE" }),
 
+  // Recipes
+  getRecipes: () => request("/api/recipes"),
+  createRecipe: (payload) => request("/api/recipes", { method: "POST", body: JSON.stringify(payload) }),
+  updateRecipe: (id, updates) =>
+    request(`/api/recipes/${id}`, { method: "PATCH", body: JSON.stringify(updates) }),
+  deleteRecipe: (id) => request(`/api/recipes/${id}`, { method: "DELETE" }),
+
   // Onboard Computer (AI Assistant)
   analyzeMission: (mission, userPrompt, chatHistory = []) =>
     request("/api/assistant-analysis", {

@@ -1,0 +1,211 @@
+.layout {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #1c2024;
+  font-weight: 700;
+  margin-bottom: 4px;
+  display: block;
+}
+
+/* Labels inside the dark recipe cards need a lighter color */
+.cardLabel {
+  color: var(--glow-amber);
+}
+
+.textarea {
+  min-height: 130px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.recipeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.recipeHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  padding-bottom: 8px;
+}
+
+.servingsTag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: #101412;
+  color: var(--glow-amber);
+  border: 1px solid #4e4a42;
+  margin-bottom: 4px;
+}
+
+.recipeTitle {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.timestamp {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--crt-green);
+  margin-top: 2px;
+}
+
+.recipeBody {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 20px;
+}
+
+.sectionTitle {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--glow-amber);
+  margin-bottom: 6px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.6em;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #e4ebf2;
+  overflow-wrap: anywhere;
+}
+
+.list li::marker {
+  color: var(--crt-green);
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.smallBtn {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+}
+
+.toastBanner {
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-color: var(--glow-amber);
+  color: var(--glow-amber);
+  text-shadow: 0 0 6px rgba(255, 157, 0, 0.5);
+}
+
+@media (max-width: 880px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .recipeBody {
+    grid-template-columns: 1fr;
+  }
+
+  .recipeHeader {
+    flex-direction: column;
+  }
+}
+
+/* --- Printing a Recipe --- */
+.printSheet {
+  display: none;
+}
+
+@media print {
+  /* Hide the app, but only while a recipe is being printed */
+  :global(body):has(> .printSheet) > *:not(.printSheet) {
+    display: none !important;
+  }
+
+  :global(body):has(> .printSheet) {
+    background: #ffffff;
+  }
+
+  .printSheet {
+    display: block;
+    color: #000000;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 12pt;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .printSheet h1 {
+    margin: 0 0 4pt;
+    font-size: 22pt;
+    line-height: 1.2;
+  }
+
+  .printSheet h2 {
+    margin: 16pt 0 6pt;
+    padding-bottom: 3pt;
+    border-bottom: 1px solid #000000;
+    font-size: 14pt;
+    break-after: avoid;
+  }
+
+  .printSheet p {
+    margin: 0;
+  }
+
+  .printSheet ul,
+  .printSheet ol {
+    margin: 0;
+    padding-left: 22pt;
+  }
+
+  .printSheet li {
+    margin-bottom: 4pt;
+    break-inside: avoid;
+  }
+}

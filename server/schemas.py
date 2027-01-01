@@ -71,6 +71,15 @@ class JournalEntrySchema(Schema):
     created_at = fields.DateTime(dump_only=True)
     user_id = fields.Int(required=True)
 
+class RecipeSchema(Schema):
+    id = fields.Int(dump_only=True)
+    title = fields.Str(required=True, validate=validate.Length(min=1, max=150))
+    servings = fields.Str(allow_none=True, validate=validate.Length(max=50))
+    ingredients = fields.Str(required=True, validate=validate.Length(min=1))
+    directions = fields.Str(required=True, validate=validate.Length(min=1))
+    created_at = fields.DateTime(dump_only=True)
+    user_id = fields.Int(dump_only=True)
+
 class UserMiniGameSchema(Schema):
     id = fields.Int(dump_only=True)
     game_key = fields.Str(required=True)
@@ -88,6 +97,7 @@ class UserSchema(Schema):
     notes_created = fields.Int(dump_only=True)
     planets_visited = fields.Int(dump_only=True)
     journal_entries_count = fields.Int(dump_only=True)
+    recipes_stored = fields.Int(dump_only=True)
     badges = fields.Nested(UserBadgeSchema, many=True, dump_only=True)
     mini_games = fields.Nested(UserMiniGameSchema, many=True, dump_only=True)
 
@@ -107,6 +117,9 @@ notes_schema = NoteSchema(many=True)
 
 journal_schema = JournalEntrySchema()
 journals_schema = JournalEntrySchema(many=True)
+
+recipe_schema = RecipeSchema()
+recipes_schema = RecipeSchema(many=True)
 
 mini_game_schema = UserMiniGameSchema()
 mini_games_schema = UserMiniGameSchema(many=True)

@@ -12,13 +12,14 @@ from services.mini_games import MINI_GAME_CONFIG, rank_meets_requirement, get_le
 from services.badges import check_and_award_badges
 from services.auth import get_current_user, get_owned_or_404, get_self_or_404
 from config import app, db, api
-from models import User, Mission, Objective, Note, JournalEntry, UserMiniGame
+from models import User, Mission, Objective, Note, JournalEntry, Recipe, UserMiniGame
 from schemas import (
     user_schema,
     mission_schema, missions_schema,
     objective_schema,
     note_schema, notes_schema,
     journal_schema, journals_schema,
+    recipe_schema, recipes_schema,
     mini_game_schema, mini_games_schema,
 )
 
@@ -328,6 +329,47 @@ class JournalByIdResource(Resource):
         db.session.commit()
         return {}, 204
 
+# --- Recipes CRUD ---
+class RecipesResource(Resource):
+    def get(self):
+        user = get_current_user()
+        records = Recipe.query.filter_by(user_id=user.id).order_by(Recipe.created_at.desc()).all()
+        return recipes_schema.dump(records), 200
+
+    def post(self):
+        try:
+            data = recipe_schema.load(request.get_json())
+        except ValidationError as err:
+            return {"errors": err.messages}, 400
+
+        user = get_current_user()
+        recipe = Recipe(**data, user_id=user.id)
+        db.session.add(recipe)
+        user.recipes_stored += 1
+        check_and_award_badges(user)
+
+        db.session.commit()
+        return recipe_schema.dump(recipe), 201
+
+class RecipeByIdResource(Resource):
+    def patch(self, id):
+        recipe = get_owned_or_404(Recipe, id)
+        try:
+            data = recipe_schema.load(request.get_json(), partial=True)
+        except ValidationError as err:
+            return {"errors": err.messages}, 400
+
+        for key, value in data.items():
+            setattr(recipe, key, value)
+        db.session.commit()
+        return recipe_schema.dump(recipe), 200
+
+    def delete(self, id):
+        recipe = get_owned_or_404(Recipe, id)
+        db.session.delete(recipe)
+        db.session.commit()
+        return {}, 204
+
 # --- AI Analysis Endpoint ---
 class AssistantAnalysis(Resource):
     def post(self):
@@ -507,6 +549,8 @@ api.add_resource(NotesResource, "/notes")
 api.add_resource(NoteByIdResource, "/notes/<int:id>")
 api.add_resource(JournalResource, "/journal")
 api.add_resource(JournalByIdResource, "/journal/<int:id>")
+api.add_resource(RecipesResource, "/recipes")
+api.add_resource(RecipeByIdResource, "/recipes/<int:id>")
 api.add_resource(AssistantAnalysis, "/assistant-analysis")
 api.add_resource(NasaApodResource, "/nasa/apod")
 api.add_resource(MiniGameListResource, "/mini-games")

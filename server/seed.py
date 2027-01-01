@@ -1,5 +1,5 @@
 from config import app, db
-from models import User, Mission, Objective, Note, JournalEntry, UserBadge, UserMiniGame
+from models import User, Mission, Objective, Note, JournalEntry, Recipe, UserBadge, UserMiniGame
 
 def seed_database():
     with app.app_context():
@@ -20,6 +20,7 @@ def seed_database():
             Mission.query.filter_by(user_id=demo_user.id).delete()
             Note.query.filter_by(user_id=demo_user.id).delete()
             JournalEntry.query.filter_by(user_id=demo_user.id).delete()
+            Recipe.query.filter_by(user_id=demo_user.id).delete()
             
             # 3. Delete the Demo user itself
             db.session.delete(demo_user)
@@ -32,6 +33,7 @@ def seed_database():
         # Mission.query.delete()
         # Note.query.delete()
         # JournalEntry.query.delete()
+        # Recipe.query.delete()
         # User.query.delete()
         # db.session.commit()
 
