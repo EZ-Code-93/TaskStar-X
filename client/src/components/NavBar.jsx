@@ -8,6 +8,7 @@ export default function NavBar() {
     { to: "/task", label: "Missions" },
     { to: "/notes", label: "Mission Log" },
     { to: "/journal", label: "Journal" },
+    { to: "/recipes", label: "Recipes" },
     { to: "/assistant", label: "Onboard Computer" },
     { to: "/profile", label: "Explorer Profile" },
   ];

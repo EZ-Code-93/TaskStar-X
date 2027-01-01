@@ -15,6 +15,7 @@ import Task from "./pages/Task.jsx";
 import Notes from "./pages/Notes.jsx";
 import Assistant from "./pages/Assistant.jsx";
 import Journal from "./pages/Journal.jsx";
+import Recipes from "./pages/Recipes.jsx";
 import MiniGames from "./pages/MiniGames.jsx";
 import Asteroids from "./components/Asteroids.jsx";
 import Snake from "./components/Snake.jsx";
@@ -83,6 +84,7 @@ function App() {
                 <Route path="/notes" element={<SlideOverPage><Notes user={user} setUser={setUser} /></SlideOverPage>} />
                 <Route path="/assistant" element={<SlideOverPage><Assistant user={user} /></SlideOverPage>} />
                 <Route path="/journal" element={<SlideOverPage><Journal user={user} setUser={setUser} /></SlideOverPage>} />
+                <Route path="/recipes" element={<SlideOverPage><Recipes user={user} setUser={setUser} /></SlideOverPage>} />
                 <Route path="/mini-games" element={<SlideOverPage><MiniGames user={user} onUserUpdate={setUser} /></SlideOverPage>} />
                 <Route path="/mini-games/asteroids" element={<SlideOverPage><Asteroids user={user} onUserUpdate={setUser} /></SlideOverPage>} />
                 <Route path="/mini-games/snake" element={<SlideOverPage><Snake user={user} onUserUpdate={setUser} /></SlideOverPage>} />

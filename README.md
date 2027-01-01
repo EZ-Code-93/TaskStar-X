@@ -244,7 +244,7 @@ thrust with Up or `W`, fire with `Space`, and press `R` (or click **Relaunch**) 
 
 - Consider adding a Rations page where you can store a list of all food you currently have and can ask AI what meals you could make with those ingredients
 
-- Consider adding a Recipes page for persisting recipes. Include a print function for printing out one of your recipes.
++ (COMPLETED) Consider adding a Recipes page for persisting recipes. Include a print function for printing out one of your recipes.
 
 + (COMPLETED) Add sound for checking off objectives
 
